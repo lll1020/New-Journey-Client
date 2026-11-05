@@ -35,8 +35,8 @@ local function _linggen_gem_attrs(gemName)
         {id = 1, value = hp, text = "人物生命 +" .. tostring(hp)},
         {id = 2, value = hp, text = "人物魔法 +" .. tostring(hp)},
         {id = 244, value = cut, text = "人物切割 +" .. tostring(cut)},
-        {id = 5, value = defense, text = "人物物防 +" .. tostring(defense)},
-        {id = 6, value = defense, text = "人物魔防 +" .. tostring(defense)},
+        {id = 10, value = defense, text = "人物物防 +" .. tostring(defense)},
+        {id = 12, value = defense, text = "人物魔防 +" .. tostring(defense)},
     }
     for _, attrId in ipairs(TALENT_ALL_PERCENT_ATTRS) do
         attrs[#attrs + 1] = {id = attrId, value = allPercent, text = "全属性 +" .. tostring(allPercent) .. "%"}
@@ -963,7 +963,7 @@ local function _linggen_talent_attr_summary(state)
     local groups = {"hp", "attack", "defense", "cut", "recovery", "percent"}
 
     for _, levelCfg in ipairs(TalentTreeData.core_levels or {}) do
-        if _linggen_slot_toint(levelCfg.level, 0) <= coreLevel then
+        if _linggen_slot_toint(levelCfg.level, 0) == coreLevel then
             local seen = {}
             for _, group in ipairs(groups) do
                 for _, attr in ipairs(((levelCfg or {}).attrs or {})[group] or {}) do

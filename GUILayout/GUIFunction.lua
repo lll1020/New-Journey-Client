@@ -681,7 +681,6 @@ end
 local function GetAttScaleType(id)
     local list = {
         [AttTypeTable.Anti_Posion]      = 1,
-        [AttTypeTable.Health_Recover]   = 1,
         [AttTypeTable.Spell_Recover]    = 1,
         [AttTypeTable.Posion_Recover]   = 1,
     }

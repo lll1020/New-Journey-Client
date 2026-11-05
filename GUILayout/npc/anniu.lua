@@ -2529,6 +2529,7 @@ npc[2] = function(p2, p3, msgData)
                     ["四大陆剧情材料"] = 4,
                     ["五大陆剧情材料"] = 5,
                     ["六大陆剧情材料"] = 6,
+                    ["特殊功能材料"] = 6,
                 }
                 local continent = continentMap[groupName]
                 if continent then
