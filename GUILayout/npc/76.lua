@@ -47,13 +47,13 @@ local function getTrialDesc(idx)
             tonumber(cfg.mob_count or 0) or 0,
             tonumber(cfg.elite_count or 0) or 0)
     elseif idx == 3 then
-        return string.format("在%d秒内成功抵挡%d次雷劫。\n【%s】可免疫1次雷劫，持续%d秒。",
+        return string.format("在%d秒内成功抵挡%d次雷劫。\n每服用1颗【%s】可抵挡1次雷劫，可提前使用并叠加。建议携带%d颗。",
             tonumber(cfg.fb_time or 0) or 0,
             tonumber(cfg.need_success or 0) or 0,
             tostring(cfg.dan_item or "天道·渡劫丹"),
-            tonumber(cfg.dan_keep_sec or 0) or 0)
+            tonumber(cfg.need_success or 0) or 0)
     elseif idx == 4 then
-        return string.format("站在安全区累计积分达到%d即可通关。\n安全区每%d秒轮换一次，共%d轮。",
+        return string.format("站在光圈安全区内每秒稳定获得1积分，累计%d分即可通关。\n安全区每%d秒轮换一次，共%d轮。",
             tonumber(cfg.score_target or 0) or 0,
             tonumber(cfg.round_sec or 0) or 0,
             tonumber(cfg.total_round or 0) or 0)
@@ -99,9 +99,6 @@ local function renderPanel(node, npcId, idx)
     GUI:Text_setFontName(need, "fonts/font4.ttf")
     GUI:setAnchorPoint(need, 0.5, 0.5)
 
-    -- local status = GUI:Text_Create(node, "status", 300, 176, 18, statusColor, statusText)
-    -- GUI:Text_setFontName(status, "fonts/500.ttf")
-    -- GUI:setAnchorPoint(status, 0.5, 0.5)
 
     local descNode = GUI:Node_Create(node, "desc_node", 86, 284 + 62)
     GUI:setAnchorPoint(GUI:RichText_Create(descNode, "desc", 0, 0, getTrialDesc(idx), 450, 18, "#FFFFFF", 3, nil, nil), 0, 1)

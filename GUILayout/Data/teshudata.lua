@@ -1659,7 +1659,7 @@ teshudata = {
                     {name = "星核碎片", num = 50},
                     {name = "元宝", num = 2000000},
                 },
-                reward = {type = "item", give = {{name = {"星辰", "足迹：星辰", "本服唯一足迹：星辰"}, num = 1}}},
+                reward = {type = "item", give = {{name = "足迹：星辰[展示]", num = 1}}},
                 nodes = {
                     {name = "天枢", cost = {{name = "高阶星尘", num = 55}, {name = "完整星晶", num = 30}, {name = "星核碎片", num = 10}, {name = "元宝", num = 2000000}}, attr = {{1,100000}}},
                     {name = "天璇", cost = {{name = "高阶星尘", num = 55}, {name = "完整星晶", num = 30}, {name = "星核碎片", num = 10}, {name = "元宝", num = 2000000}}, attr = {{3,5000},{4,5000}}},
@@ -1677,7 +1677,7 @@ teshudata = {
                     {name = "圣星核", num = 30},
                     {name = "元宝", num = 3000000},
                 },
-                reward = {type = "item", give = {{name = {"星陨坠", "时装：星陨坠", "专属时装：星陨坠"}, num = 1}}},
+                reward = {type = "item", give = {{name = "时装：星陨坠[展示]", num = 1}}},
                 nodes = {
                     {name = "紫微星", cost = {{name = "高阶星尘", num = 75}, {name = "完整星晶", num = 45}, {name = "星核碎片", num = 20}, {name = "圣星核", num = 3}, {name = "元宝", num = 2500000}}, attr = {{1,150000}}},
                     {name = "天机星", cost = {{name = "高阶星尘", num = 75}, {name = "完整星晶", num = 45}, {name = "星核碎片", num = 20}, {name = "圣星核", num = 3}, {name = "元宝", num = 2500000}}, attr = {{3,8888},{4,8888}}},
@@ -1975,7 +1975,7 @@ teshudata = {
             },
             gh = {
                 {name = "光环：五行至尊", sEffect = 11502, condition = "灵根核心达到Lv.39"},
-                {name = "光环：诸邪退散", sEffect = 11503, condition = "获得诸邪退散称号"},
+                {name = "光环：诸邪退散", sEffect = 11503, title = "诸邪退散", condition = "获得诸邪退散称号"},
                 {name = "光环：神豪降临", sEffect = 11504, condition = "获得第一神壕称号"},
                 {name = "光环：跨服霸主", sEffect = 11505, need_cross_point = 10000, attr = {{200,1000},{79,1000},{80,1000}},},
             }

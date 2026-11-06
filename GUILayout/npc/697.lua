@@ -28,7 +28,7 @@ function npc.main(npcid, p2, p3, msgData)
         end
 
         GUI:removeAllChildren(node)
-        GUI:setAnchorPoint(GUI:ItemShow_Create(node, "item", 145, 114, {index=SL:GetMetaValue("ITEM_INDEX_BY_NAME","侠义祝福[称号]"),count = 1,look= true})
+        GUI:setAnchorPoint(GUI:ItemShow_Create(node, "item", 145, 114, {index=SL:GetMetaValue("ITEM_INDEX_BY_NAME","道陨"),count = 1,look= true})
         , 0.5, 0.5)
 
     end
