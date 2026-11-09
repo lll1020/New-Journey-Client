@@ -511,7 +511,7 @@ function MainProperty.InitChatPanel()
         GUI:setPositionX(MainProperty._ui.Button_near, 68)
         GUI:setPositionX(MainProperty._ui.Button_rank, 95)
         GUI:setPositionX(MainProperty._ui.Button_private, 122)
-        GUI:setPositionX(MainProperty._ui.Button_drop, 159)
+        -- GUI:setPositionX(MainProperty._ui.Button_drop, 159)
         GUI:setPositionX(MainProperty._ui.btn_rein_add, 176)
     end
 
@@ -544,12 +544,12 @@ function MainProperty.InitChatPanel()
     GUI:addMouseOverTips(MainProperty._ui.Button_private, "私聊记录", { x = 0, y = 0 })
 
     -- 掉落
-    GUI:addOnClickEvent(MainProperty._ui.Button_drop, function()
-        MainProperty.ShowDropSwitchPanel()
-        SL:PlayBtnClickAudio()
-        GUI:delayTouchEnabled(MainProperty._ui.Button_drop)
-    end)
-    GUI:addMouseOverTips(MainProperty._ui.Button_drop, "掉落分类开关", { x = 0, y = 0 })
+    -- GUI:addOnClickEvent(MainProperty._ui.Button_drop, function()
+    --     MainProperty.ShowDropSwitchPanel()
+    --     SL:PlayBtnClickAudio()
+    --     GUI:delayTouchEnabled(MainProperty._ui.Button_drop)
+    -- end)
+    -- GUI:addMouseOverTips(MainProperty._ui.Button_drop, "掉落分类开关", { x = 0, y = 0 })
     GUI:addMouseOverTips(MainProperty._ui.Button_resolution, "设置游戏分辨率", { x = 0, y = 0 })
 
     GUI:addOnClickEvent(MainProperty._ui.Panel_hide_drop, function()
@@ -1205,9 +1205,9 @@ function MainProperty.ShowDropSwitchPanel()
     if num == 0 then
         return
     end
-    local worldPos = GUI:getWorldPosition(MainProperty._ui.Button_drop)
-    local nodePos = GUI:convertToNodeSpace(MainProperty._ui.Node, worldPos.x, worldPos.y)
-    GUI:setPosition(MainProperty._ui.Panel_drop, nodePos.x, nodePos.y + 10)
+    -- local worldPos = GUI:getWorldPosition(MainProperty._ui.Button_drop)
+    -- local nodePos = GUI:convertToNodeSpace(MainProperty._ui.Node, worldPos.x, worldPos.y)
+    -- GUI:setPosition(MainProperty._ui.Panel_drop, nodePos.x, nodePos.y + 10)
     GUI:setVisible(MainProperty._ui.Panel_drop, true)
     GUI:setVisible(MainProperty._ui.Panel_hide_drop, true)
     GUI:setTouchEnabled(MainProperty._ui.Panel_hide_drop, true)
