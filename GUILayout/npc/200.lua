@@ -428,6 +428,16 @@ function npc.main(npcid, p2, p3, msgData)
                 300, 80, "#f6ffb1", 2, nil, nil, {outlineSize = 1, outlineColor = DEFAULT_OUTLINE})
             GUI:setAnchorPoint(infoRich, 0.5, 1)
         end
+
+        if npcid == 304 then
+            local hour = tonumber(os.date("%H")) or 0
+            local nextEbbHour = (hour + (hour % 2 == 0 and 2 or 1)) % 24
+            local tideTip = GUI:RichText_Create(node, "restricted_map_tips", -470, -30,
+                string.format(
+                    "<font color='#f6ffb1' size='18'>本地图为限制地图\n相关剧情需要在特定时间进入</font><br><font color='#ffcf70' size='18'>下次退潮时间：%02d:00</font>",
+                    nextEbbHour
+                ), 420, 80, "#f6ffb1", 2, nil, "fonts/502.ttf", {outlineSize = 1, outlineColor = DEFAULT_OUTLINE})
+        end
     end
 
     if p2 == 0 then

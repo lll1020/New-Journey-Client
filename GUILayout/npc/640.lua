@@ -137,9 +137,14 @@ function npc.main(npcid, p2, p3, msgData)
             local desc = GUI:Text_Create(node, "desc",50, 140, 25, "#808080", "老王认可了你的实力 现在不用给医药费了")
             GUI:Text_setFontName(desc, "fonts/502.ttf")
             GUI:Text_enableOutline(desc, "#00FFFF", 2)
-
-            
         end
+
+        if npc.data.T_dljq[key] == 2 then
+            local desc = GUI:Text_Create(node, "desc1",100, 100, 25, "#808080", "挑战通过后可以重复挑战无需支付医药费啦\n(本npc为特殊玩法)")
+            GUI:Text_setFontName(desc, "fonts/502.ttf")
+            GUI:Text_enableOutline(desc, "#043838", 2)
+        end
+        
 
         local Button= GUI:Button_Create(node, "Button", btn_pos[1], btn_pos[2], "res/custom/all_story_mission/3/btn_641.png")
         GUI:setAnchorPoint(Button, 0.5, 0.5)

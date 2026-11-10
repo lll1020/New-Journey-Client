@@ -1021,9 +1021,9 @@ teshudata = {
         weight = "1#70|2#20|3#10",
         max = 3,
         details = {
-            {item = "王室藏宝图",mob_name = "王室宝藏",jl = {weight = "1#40|2#40|3#25|4#10",details = {{"金币",10000},{"元宝",1000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "藏星内海",map_x = 51,map_y = 178},{map_name = "黑暗洞窟",map_x = 214,map_y = 91},{map_name = "苍云城郊外",map_x = 135,map_y = 92}}},
-            {item = "贵族藏宝图",mob_name = "贵族宝藏",jl = {weight = "1#40|2#40|3#25|4#10",details = {{"金币",10000},{"元宝",1000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "山脉入口",map_x = 131,map_y = 129},{map_name = "旷野之原",map_x = 87,map_y = 148},{map_name = "恐怖裂隙",map_x = 161,map_y = 67},{map_name = "海峰孤岛",map_x = 79,map_y = 53}}},
-            {item = "普通藏宝图",mob_name = "普通宝藏",jl = {weight = "1#40|2#40|3#25|4#10",details = {{"金币",10000},{"元宝",1000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "草药古深处",map_x = 37,map_y = 54},{map_name = "丹道古藏",map_x = 188,map_y = 432}}},
+            {item = "王室藏宝图",mob_name = "王室宝藏",jl = {weight = "1#46|2#14|3#3|4#2",details = {{"金币",1000000},{"元宝",200000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "藏星内海",map_x = 51,map_y = 178},{map_name = "黑暗洞窟",map_x = 214,map_y = 91},{map_name = "苍云城郊外",map_x = 135,map_y = 92}}},
+            {item = "贵族藏宝图",mob_name = "贵族宝藏",jl = {weight = "1#71|2#22|3#5|4#2",details = {{"金币",500000},{"元宝",150000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "山脉入口",map_x = 131,map_y = 129},{map_name = "旷野之原",map_x = 87,map_y = 148},{map_name = "恐怖裂隙",map_x = 161,map_y = 67},{map_name = "海峰孤岛",map_x = 79,map_y = 53}}},
+            {item = "普通藏宝图",mob_name = "普通宝藏",jl = {weight = "1#72|2#22|3#5|4#1",details = {{"金币",250000},{"元宝",100000},{"神石宝箱",1},{"神石宝箱钥匙",1}}},map = {{map_name = "草药古深处",map_x = 37,map_y = 54},{map_name = "丹道古藏",map_x = 188,map_y = 432}}},
         },
     },
     ["npc_49"] = {

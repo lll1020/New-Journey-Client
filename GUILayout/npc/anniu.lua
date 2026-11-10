@@ -3812,18 +3812,21 @@ npc[11] = function(p2, p3, Data)
         GUI:Text_setFontName(title, "fonts/502.ttf")
         GUI:Text_enableOutline(title, "#1B0B02", 3)
 
-        local barBg = GUI:Layout_Create(root, "bar_bg", 60, 10, 130, 24, false)
+        
+        GUI:Text_setFontName(GUI:Text_Create(root, "title23", 55, -5, 20, "#ff0000", "[秘闻类不增加]"), "fonts/502.ttf")
+
+        local barBg = GUI:Layout_Create(root, "bar_bg", 55, 25, 130, 20, false)
         GUI:Layout_setBackGroundColorType(barBg, 1)
         GUI:Layout_setBackGroundColor(barBg, "#2A160B")
         GUI:Layout_setBackGroundColorOpacity(barBg, 220)
 
         local fillW = math.max(1, math.floor((130 - 2) * percent / 100))
-        local barFill = GUI:Layout_Create(barBg, "bar_fill", 1, 2, fillW, 20, false)
+        local barFill = GUI:Layout_Create(barBg, "bar_fill", 1, 2, fillW, 18, false)
         GUI:Layout_setBackGroundColorType(barFill, 1)
         GUI:Layout_setBackGroundColor(barFill, "#D46A18")
         GUI:Layout_setBackGroundColorOpacity(barFill, 255)
 
-        local progressText = GUI:Text_Create(barBg, "progress_text", 65, 12, 20, "#FFFF00", tostring(done) .. "/" .. tostring(total))
+        local progressText = GUI:Text_Create(barBg, "progress_text", 65, 10, 20, "#FFFF00", tostring(done) .. "/" .. tostring(total))
         GUI:setAnchorPoint(progressText, 0.5, 0.5)
         GUI:Text_setFontName(progressText, "fonts/502.ttf")
         GUI:Text_enableOutline(progressText, "#000000", 2)
