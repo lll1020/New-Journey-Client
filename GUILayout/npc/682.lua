@@ -85,6 +85,7 @@ function npc.main(npcid, p2, p3, msgData)
             local cost = checkItemNumByTable_img_kuang(npc._config.cost, nil, GUI:Node_Create(node, "cost", 0, 0))
             GUI:setPosition(cost, cost_pos[1], cost_pos[2])
         end
+        ItemNumByTable_img_new({{npc._config.ch.."[称号]",1}}, nil, GUI:Node_Create(node, "jl", 414, 90))
 
         local tip = GUI:Text_Create(node, "jl_tip", 410, 150, 26, "#FF0000", "解锁进入各灵兽秘境的权限")
         GUI:Text_setFontName(tip, "fonts/502.ttf")
