@@ -1884,7 +1884,7 @@ teshudata = {
     ["npc_702"] = { id = 702, name = "倩女幽魂", ch = {"镇杀幽魂","小倩的感谢"}, task_cfg = { chapter = 5, task_type = "dungeon_submit", map = "兰若寺", fb_map = "xbsl", fb_time = 300, submit = {{"镇魂符",1}}, main_boss = "树妖姥姥", hidden_boss = "黑山老妖", enter_pos = {30,39}, main_pos = {28,31}, hide_pos = {28,31}, }, },
     ["npc_703"] = { id = 703, name = "画中仙境", ch = "画中仙境", task_cfg = { chapter = 5, task_type = "story", map = "画壁", submit = { {"诡异碎片一",1}, {"诡异碎片二",1}, {"诡异碎片三",1}, }, }, },
     ["npc_704"] = { id = 704, name = "崂山学法", ch = "崂山秘法", task_cfg = { chapter = 5, task_type = "story", map = "崂山", submit = { {"崂山秘法残页",10}, {"千年玄铁",200}, {"金币",8880000}, }, }, },
-    ["npc_705"] = { id = 705, name = "是非难辨", shaguai_id = 705, ch = {"迟来的清醒","以貌取人"}, task_cfg = { chapter = 5, task_type = "story", map = "罗刹海市", kill_small = 200, kill_boss = 2, mob_small = "海市魅影", mob_boss = "≮欲望具现·海市尊≯", submit_a = { {"赤血花",5} }, submit_b = { {"紫梦花",5} }, }, },
+    ["npc_705"] = { id = 705, name = "是非难辨", shaguai_id = 705, ch = {"以貌取人","迟来的清醒"}, task_cfg = { chapter = 5, task_type = "story", map = "罗刹海市", kill_small = 200, kill_boss = 2, mob_small = "海市魅影", mob_boss = "≮欲望具现·海市尊≯", submit_a = { {"赤血花",5} }, submit_b = { {"紫梦花",5} }, }, },
     ["npc_720"] = { id = 720, name = "是非难辨·终", task_cfg = { chapter = 5, task_type = "story", map = "罗刹海市", cost_b = { {"金币",880000} }, }, },
     ["npc_706"] = { id = 706, name = "守护壁画", ch = "守护壁画", task_cfg = { chapter = 5, task_type = "story", map = "莫高窟", submit = { {"莫高窟壁画上卷",10}, {"莫高窟壁画下卷",10}, }, }, },
     ["npc_707"] = { id = 707, name = "沙海明珠", ch = "沙海明珠", task_cfg = { chapter = 5, task_type = "story", map = "月牙泉", submit = {{"失落的秘宝",20}}, }, },

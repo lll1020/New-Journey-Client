@@ -174,13 +174,13 @@ local function renderChoiceStage(node, state)
     local choice = getChoice()
     if state >= 2 then
         if choice == 1 then
-            renderChoiceButton(node, "right", 155, -118, 1, true)
+            renderChoiceButton(node, "right", 155, -118, 2, true)
         elseif choice == 2 then
-            renderChoiceButton(node, "left", -145, -118, 2, true)
+            renderChoiceButton(node, "left", -145, -118, 1, true)
         end
     else
-        renderChoiceButton(node, "left", -145, -118, 1, false)
-        renderChoiceButton(node, "right", 155, -118, 2, false)
+        renderChoiceButton(node, "left", -145, -118, 2, false)
+        renderChoiceButton(node, "right", 155, -118, 1, false)
     end
 
     -- local tip = GUI:Image_Create(node, "question", 676, 166, QUESTION_SKIN)

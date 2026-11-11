@@ -145,7 +145,18 @@ function npc.main(npcid, p2, p3, msgData)
         npc.data.T_dljq[key] = p3
         UI_updata(npc.node)
     elseif p2 == 2 then
+        npc.data.T_dljq = npc.data.T_dljq or {}
         npc.data.T_dljq[key.."_"..p3] = 2
+        local done = 0
+        local detailCount = npc._config.details and #npc._config.details or 0
+        for i = 1, detailCount do
+            if tonumber(npc.data.T_dljq[key.."_"..i] or 0) >= 2 then
+                done = done + 1
+            end
+        end
+        if detailCount > 0 and done >= detailCount then
+            npc.data.T_dljq[key] = 2
+        end
         UI_updata(npc.node)
         if npc._refreshXjm then npc._refreshXjm() end
     end

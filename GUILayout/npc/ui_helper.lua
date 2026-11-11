@@ -1016,8 +1016,7 @@ local function _linggen_socket_summary(state)
     for nodeId, gemName in pairs(sockets) do
         gemName = tostring(gemName or "")
         if gemName ~= "" then
-            local node = TalentTreeData.node_map and TalentTreeData.node_map[tostring(nodeId)]
-            result[#result + 1] = string.format("%s：%s", tostring(node and node.name or nodeId), _linggen_gem_display_name(gemName))
+            result[#result + 1] = _linggen_gem_display_name(gemName)
         end
     end
     table.sort(result)

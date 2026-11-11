@@ -1584,6 +1584,55 @@ local function activeM1Node(excludeId)
     end
 end
 
+local function isCrossElementNodeAllowed(node)
+    local mainNode = activeM1Node()
+    local mainElement = mainNode and tostring(mainNode.element or "") or ""
+    local element = tostring(node and node.element or "")
+    if mainElement == "" or element == "" or element == mainElement then
+        return true
+    end
+    if isM1Node(node) then
+        return true
+    end
+    if tostring(node.lane or "") == "bridge" then
+        return true
+    end
+    if tostring(node.id or "") == element .. "_M18" then
+        return true
+    end
+    if isSocketNode(node) then
+        if tostring(node.parent_socket or "") == element .. "_M18" then
+            return true
+        end
+        for _, requirement in ipairs(node.requires or {}) do
+            if tostring(requirement) == element .. "_M18" then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function isLockedUltimateLinkSocket(node)
+    if not isSocketNode(node) then
+        return false
+    end
+    for _, candidate in ipairs(TreeCfg.nodes or {}) do
+        if candidate.kind == "skill"
+            and tostring(candidate.slot_type or "") == "J-终极"
+            and tostring(candidate.element or "") == tostring(node.element or "")
+            and stateActive(candidate.id)
+        then
+            for _, requirement in ipairs(candidate.requires_any or {}) do
+                if tostring(requirement) == tostring(node.id or "") then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 local function activeTalentPointCount()
     local count = 0
     for id, value in pairs((npc.state and npc.state.nodes) or {}) do
@@ -3177,9 +3226,15 @@ local function updateInfo()
         return
     end
     if action then
+        local lockedUltimateSocket = not active and isLockedUltimateLinkSocket(node)
+        local crossElementBlocked = not active and not isCrossElementNodeAllowed(node)
         local blockedSocket = not active and getUnfilledSocketPrerequisite(node)
         if node.kind == "root" then
             GUI:Button_setTitleText(action, "升级核心")
+        elseif lockedUltimateSocket then
+            GUI:Button_setTitleText(action, "不可点亮")
+        elseif crossElementBlocked then
+            GUI:Button_setTitleText(action, "不可点亮")
         elseif isSocketNode(node) and active then
             GUI:Button_setTitleText(action, "镶嵌")
         elseif blockedSocket then
@@ -3191,6 +3246,7 @@ local function updateInfo()
         else
             GUI:Button_setTitleText(action, "点亮")
         end
+        GUI:setGrey(action, crossElementBlocked or lockedUltimateSocket)
     end
     if refund then
         GUI:setVisible(refund, isSocketNode(node) and active
@@ -4067,6 +4123,14 @@ local function createInfoPanel(sw, sh)
     local action = button(npc.infoPanel, "node_action", ruleX - 60, actionY, "点亮", function()
         local node = TreeCfg.node_map and TreeCfg.node_map[npc.selectedId or "root"]
         if not node then
+            return
+        end
+        if not stateActive(node.id) and isLockedUltimateLinkSocket(node) then
+            SL:ShowSystemTips("终极技能点亮后，另一侧宝石槽不可再点亮")
+            return
+        end
+        if not stateActive(node.id) and not isCrossElementNodeAllowed(node) then
+            SL:ShowSystemTips("跨系只能点亮M18及其链接宝石槽")
             return
         end
         if node.kind == "root" then

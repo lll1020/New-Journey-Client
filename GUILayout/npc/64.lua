@@ -385,20 +385,22 @@ function npc.main(npcid, p2, p3, msgData)
             -- GUI:Effect_Create(localNode, "model2", 790 + 159, 388 - 150 + 20, 0,model[idx][2], 0, 0, 2, 0.8)
 
 
-            if npc.ls_data.T_data.ls[""..npc.titles_sign] >= npc._config.config.wy.max_level then
+            local currentLevel = tonumber(npc.ls_data.T_data.ls[""..npc.titles_sign] or 0) or 0
+            if currentLevel >= npc._config.config.wy.max_level then
                 GUI:Image_Create(localNode, "ymj", 570 + 80, 90, "res/wy/public/3.png")
                 return
             end
+            local nextCost = npc._config.config.wy.cost[currentLevel + 1]
             GUI:Image_Create(localNode, "cost_img", 490, 170 + 10, "res/custom/four_city/lingshou/xjm/cost.png")
 
-            local cost = checkItemNumByTable_img_kuang(npc._config.config.wy.cost[npc.ls_data.T_data.ls[""..npc.titles_sign] or 1], nil,localNode)
+            local cost = checkItemNumByTable_img_kuang(nextCost, nil,localNode)
             GUI:setPosition(cost, 490 + 100, 160 + 10)
 
             local Button = GUI:Button_Create(localNode, "Button", 570, 90, "res/custom/four_city/lingshou/xjm/btn.png")
             GUI:addOnClickEvent(Button, function()
                 SL:SendLuaNetMsg(100, npcid, 3, 0, SL:JsonEncode({idx = npc.titles_sign}, false))
             end)
-            _redpoint_if(Button, _has_cost(npc._config.config.wy.cost[npc.ls_data.T_data.ls[""..npc.titles_sign] or 1]),{x=190,y=43})
+            _redpoint_if(Button, _has_cost(nextCost),{x=190,y=43})
 
 
         elseif idx == 2 then
@@ -1119,7 +1121,15 @@ function npc.main(npcid, p2, p3, msgData)
     elseif p2 == 3 then
         npc.ls_data = SL:JsonDecode(msgData,false)
         _sync_shortcut_pet_data()
-        xjm_UI_updata()
+        if _valid_node(npc.xjm_node) and _valid_node(npc.Label) then
+            local level = tonumber(npc.ls_data.T_data.ls[""..npc.titles_sign] or 0) or 0
+            local levelCfg = npc._config.config.wy.det[level]
+            local title = GUI:ui_delegate(npc.xjm_node).wz1
+            local labels = GUI:ui_delegate(title)
+            GUI:Text_setString(labels.qmd, (level * 10) .. "%")
+            GUI:Text_setString(labels.zhsj, tostring(levelCfg and levelCfg.time or 0) .. "秒")
+            GUI_createLabel(npc.Label, npc.xjm_titles_sign or 1)
+        end
     elseif p2 == 6 then
         npc.ls_data = SL:JsonDecode(msgData,false)
         _sync_shortcut_pet_data()

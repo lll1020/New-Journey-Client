@@ -3513,23 +3513,6 @@ npc[11] = function(p2, p3, Data)
         })
         return true
     end
-    local function _ywl_find_next_chapter(curL, curZj)
-        local startL = tonumber(curL) or 2
-        local startZj = tonumber(curZj) or 0
-        for i = startL, #npc.xyl do
-            local lCfg = npc.xyl[i]
-            if type(lCfg) == "table" and #lCfg > 0 then
-                local begin = 1
-                if i == startL then
-                    begin = math.max(1, startZj + 1)
-                end
-                for j = begin, #lCfg do
-                    return i, j
-                end
-            end
-        end
-        return nil, nil
-    end
     local function _ywl_is_valid_gui_node(node)
         if not node then
             return false
@@ -3624,6 +3607,55 @@ npc[11] = function(p2, p3, Data)
             return false
         end
         return name == "灰界开篇" or name == "壮志凌云"
+    end
+    local function _ywl_is_chapter_available(continent, chapter)
+        local lCfg = npc.xyl and npc.xyl[continent]
+        local zjCfg = type(lCfg) == "table" and lCfg[chapter] or nil
+        if type(zjCfg) ~= "table" then
+            return false
+        end
+
+        if continent == 3 then
+            if not _ywl_has_third_continent_half_entry() then
+                return false
+            end
+            if not _ywl_is_third_continent_half_chapter(zjCfg.name) and not _ywl_has_third_continent_full_entry() then
+                return false
+            end
+        else
+            local unlocked = false
+            if type(getContinentGateData) == "function" and continent >= 1 and continent <= 8 then
+                local ok, gate = pcall(getContinentGateData, continent)
+                unlocked = ok and type(gate) == "table" and gate.ok == true
+            elseif type(dl_sz) == "function" then
+                unlocked = dl_sz(continent) == true
+            end
+            if not unlocked then
+                return false
+            end
+        end
+
+        local curJqd = tonumber(SL:GetMetaValue("TMONEY", "剧情点")) or 0
+        local lockInfo = npc.xyl.get_chapter_lock_info
+            and npc.xyl.get_chapter_lock_info(continent, chapter, curJqd)
+        return not (lockInfo and lockInfo.locked)
+    end
+    local function _ywl_find_next_chapter(curL, curZj)
+        local startL = tonumber(curL) or 2
+        local startZj = tonumber(curZj) or 0
+        local ywlData = npc.data and npc.data.ywl or {}
+        for i = startL, #npc.xyl do
+            local lCfg = npc.xyl[i]
+            if type(lCfg) == "table" and #lCfg > 0 then
+                local begin = i == startL and math.max(1, startZj + 1) or 1
+                for j = begin, #lCfg do
+                    if ywlData["jl_" .. i .. "_" .. j] ~= 1 and _ywl_is_chapter_available(i, j) then
+                        return i, j
+                    end
+                end
+            end
+        end
+        return nil, nil
     end
     local function _ywl_append_reward_entries(outList, rewardList, seenMap, continent)
         if type(rewardList) ~= "table" then
@@ -3861,7 +3893,7 @@ npc[11] = function(p2, p3, Data)
                 local lCfg = npc.xyl[i]
                 if type(lCfg) == "table" and #lCfg > 0 then
                     for j = 1, #lCfg do
-                        if not isChapterDone(i, j) then
+                        if not isChapterDone(i, j) and _ywl_is_chapter_available(i, j) then
                             return i, j
                         end
                     end
@@ -3870,14 +3902,15 @@ npc[11] = function(p2, p3, Data)
             local li, zj = 2, 1
             for i = 2, #npc.xyl do
                 local lCfg = npc.xyl[i]
-                if type(lCfg) == "table" and #lCfg > 0 then
+                if type(lCfg) == "table" and #lCfg > 0 and _ywl_is_chapter_available(i, 1) then
                     li = i
-                    zj = #lCfg
+                    zj = 1
+                    break
                 end
             end
             return li, zj
         end
-        if npc.l == nil or npc.zj == nil then
+        if npc.l == nil or npc.zj == nil or not _ywl_is_chapter_available(npc.l, npc.zj) then
             npc.l, npc.zj = findNearestUnfinished()
         end
         local curCfg = npc.xyl[npc.l]
@@ -8570,7 +8603,7 @@ npc[512] = function(p2, p3, Data)
         {name = "水灵根机制", content = "潮汐buff：水灵根专属叠层增益，技能命中目标可叠加潮汐层数，每层持续5秒并有叠层上限。\n潮汐真空机制：潮汐叠满后触发真空期，真空期内无法新增潮汐层数，已有层数正常衰减。"},
         {name = "新手养成", content = "1. 前期优先点亮主干节点，快速提升基础战力。\n2. 点亮M18枢纽后，根据自身喜好选择流派，深耕单流派。\n3. 优先镶嵌本命三级宝石，最大化专属战力。\n4. 前期不建议盲目跨灵根铺路，跨区属于后期养成内容。"},
         {name = "相生相克", content = "金打木伤害+25%；木攻击金时，金受到伤害+15%。\n木打土伤害+25%；土攻击木时，木受到伤害+15%。\n土打水伤害+25%；水攻击土时，土受到伤害+15%。\n水打火伤害+25%；火攻击水时，水受到伤害+15%。\n火打金伤害+25%；金攻击火时，火受到伤害+15%。"},
-        {name = "洗点规则", content = "单点洗点：可对单独天赋点进行洗点，消耗卸灵咒*1。每日免费发放1个卸灵咒，商城售价20灵石，打怪也有几率掉落。\n一键重置：重置除本命技能之外的所有已点亮天赋，消耗已点亮天赋数量*20灵石，每周最多3次。\n战斗状态下不可使用洗点功能。\n本命灵根重置需消耗1000灵石。"},
+        {name = "洗点规则", content = "单点洗点：可对单独天赋点进行洗点，消耗卸灵咒*1。每日免费发放1个卸灵咒，商城售价20灵石，打怪也有几率掉落。\n一键重置：重置除本命技能之外的所有已点亮天赋，消耗已点亮天赋数量*20灵石。\n战斗状态下不可使用洗点功能。\n本命灵根重置需消耗1000灵石。"},
         {name = "天书系统", content = "天书仙法：仙法没有强弱之分，只有适合你自己的搭配！\n部分仙法预览：\n极  沙老板          攻杀期间：PK增伤+50%，PK减伤+50%\n极  修罗血衣        击杀一名玩家，恢复20%最大生命值\n极  跺下            攻击有2%的几率使得对方玩家禁锢原地，持续2秒\n极  神力灌体        神力倍功+8%，人物攻击+10%，攻击力+1888\n极  名字长就牛比    对名字比自己短的玩家造成额外20%的伤害\n极  名字短就牛比    对名字比自己长的玩家造成额外20%的伤害"},
         {name = "仙府系统", content = "人在江湖打打杀杀，偶尔也要回家看看。\n仙府可以种植仙草，产出炼丹材料、神石碎片等。\n仙府可以炼丹，也可以拜访点赞其他人的仙府。\n仙府等级越高，可镶嵌的神石越多。\n仙府可以砍树，掉落的仙府币可用来抓娃娃抽盲盒，不同盲盒属性不同，还有超级隐藏款。"},
         {name = "其他系统", content = "灵兽：提高角色属性，召唤外显时还会增加本命灵根伤害。\n藏宝图：制作藏宝图，挖掘世界各地的宝藏。\n图鉴系统：击杀红名怪、获得专属装备后会收录进图鉴，可领取奖励。\n成就系统：丰富的成就等待逐一达成。\n其他玩法：更多玩法功能等待探索。"},
