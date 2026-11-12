@@ -123,6 +123,10 @@ cogin.texiaodaxiao = {
     [32] = {6,66,60,54,0,0,0.16,150},
     [33] = {6,85,85,85,85,0,0,150},
 }
+cogin.teshuitem_show = {
+    ["阴阳八卦境"] = 1,
+    ["独享首曝特权"] = 1,
+}
 
 function MainError(errinfo)
     if errinfo then
