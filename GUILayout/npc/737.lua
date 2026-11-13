@@ -1,4 +1,4 @@
-local npc = {}
+﻿local npc = {}
 
 local NPC_ID = 737
 local BASE = "res/custom/all_story_mission/6/"
@@ -231,6 +231,9 @@ end
 
 local function _button_skin(actionSpec, label)
     if actionSpec and actionSpec.skin then
+        if string.sub(actionSpec.skin, 1, 4) == "res/" then
+            return actionSpec.skin
+        end
         return _asset(actionSpec.skin) or _skin(actionSpec.skin)
     end
     return DEFAULT_BUTTON

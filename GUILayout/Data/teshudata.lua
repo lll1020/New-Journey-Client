@@ -527,7 +527,7 @@ teshudata = {
                         {name = "鹰眼",icon = "res/buff_icon/454.PNG",attr = {{28,10}},wz = "忽视目标防御+10%"},
                         {name = "猎手本能",icon = "res/buff_icon/455.PNG",attr = {{72,15}},wz = "对怪暴击+15%"},
                         {name = "身经百战",icon = "res/buff_icon/456.PNG",attr = {{206,500},{208,500}},wz = "伤害减免+5%，最大生命+5%"},
-                        {name = "狂战暴血",icon = "res/buff_icon/457.PNG",attr = {{208,-1000}},wz = "最大生命-10%，"},
+                        {name = "狂战暴血",icon = "res/buff_icon/457.PNG",attr = {{208,-1000},{28,20}},wz = "最大生命-10%，忽视目标防御+20%"},
                         -- 特殊逻辑：击杀玩家回血5%最大HP（npc_24.lua/_xianfa_on_killplay）
                         {name = "饮血剑",icon = "res/buff_icon/458.PNG",attr = {},wz = "杀死一名玩家后：恢复5%最大生命值"},
                         -- 特殊逻辑：血量<50%加双防，需定时监控（npc_24.lua/xianfa_apply_hp_state）
@@ -840,7 +840,6 @@ teshudata = {
             woodcut = {value = 1, daily_limit = 100},
             harvest = {value = 5, daily_limit = 60},
             visit = {value = 3, daily_limit = 60},
-            like = {value = 3, daily_limit = 60},
             refine = {value = 5, daily_limit = 50},
             steal = {value = 3, daily_limit = 30},
         },
@@ -890,6 +889,7 @@ teshudata = {
         LikeCfg = {                                -- 点赞规则
             dailyLikePerTarget = 1,                -- 每人每日对同一目标点赞次数
             likeValue = 1,                         -- 每次点赞增加的仙华值
+            actorValue = 10,                       -- 点赞者每次获得的仙华值
         },
         RefineCfg = {
             furnaceCd = 2,
@@ -1426,7 +1426,7 @@ teshudata = {
             [7] = {attr_desc = "对怪吸血",attrID = 81,ratio = 100,max_level = 5,},
             [8] = {attr_desc = "生命偷取",attrID = 34,ratio = 100,max_level = 5,},
             [9] = {attr_desc = "神圣一击",attrID = 79,ratio = 100,max_level = 10,},
-            [10] = {attr_desc = "神圣伤害",attrID = 80,ratio = 100,max_level = 10,},
+            [10] = {attr_desc = "神圣抵抗",attrID = 90,ratio = 100,max_level = 10,},
         },
     },
     ["npc_73"] = {
@@ -1912,14 +1912,14 @@ teshudata = {
     ["npc_730"] = { id = 730, name = "魔域特使", shaguai_id = 730, task_cfg = { chapter = 6, task_type = "map_unlock", map = "森罗魔域", kill_count = 200, submit = {{"元宝",1280000}}, unlock_map = "魔焰祭坛", }, },
     ["npc_731"] = { id = 731, name = "边关特使", shaguai_id = 731, task_cfg = { chapter = 6, task_type = "map_unlock", map = "边关烽城", kill_count = 200, submit = {{"元宝",1280000}}, unlock_map = "镇关帅府", }, },
     ["npc_732"] = { id = 732, name = "古城特使", shaguai_id = 732, task_cfg = { chapter = 6, task_type = "map_unlock", map = "盛世古城", kill_count = 200, submit = {{"元宝",1280000}}, unlock_map = "长安西市", }, },
-    ["npc_733"] = { id = 733, name = "盛世重游", jl = {{"等级卷轴",5}}, task_cfg = { chapter = 6, task_type = "submit", map = "盛世古城", submit = {{"万国通商契",1},{"杜康酒",1},{"大宋食盒",1},{"青釉瓷碗",1}}, level_reward = 5, }, },
+    ["npc_733"] = { id = 733, name = "盛世重游", jl = {{"等级卷轴",5}}, task_cfg = { chapter = 6, task_type = "submit", map = "盛世古城", submit = {{"万国通商契",1},{"杜康酒",1},{"大宋食盒",1},{"青釉瓷碗",1}}, }, },
     ["npc_734"] = { id = 734, name = "万国之首", shaguai_id = 734, jl = {{"万国通商契",1}}, task_cfg = { chapter = 6, task_type = "submit", map = "长安西市", submit = {{"商契残页",88}}, }, },
     ["npc_735"] = { id = 735, name = "洛水杜康", shaguai_id = 735, jl = {{"杜康酒",1}}, task_cfg = { chapter = 6, task_type = "craft", map = "洛阳天街", submit = {{"杜康之力",1},{"酒糟",100},{"万籁清泉",50},{"金币",18880000}}, craft_cost = {{"杜康之力",1},{"酒糟",100},{"万籁清泉",50},{"金币",18880000}}, craft_reward = {{"杜康酒",1}}, }, },
     ["npc_736"] = { id = 736, name = "大宋的菜肴", shaguai_id = 736, jl = {{"大宋食盒",1}}, task_cfg = { chapter = 6, task_type = "submit", map = "汴京御街", submit = {{"空的食盒",1},{"美味的大宋菜肴",10}}, }, },
     ["npc_737"] = { id = 737, name = "天青色的秘密", shaguai_id = 737, jl = {{"青釉瓷碗",1}}, task_cfg = { chapter = 6, task_type = "burn", map = "临安古渡", submit = {{"神秘瓷釉",5},{"泥碗素胚",5},{"金币",8880000}}, burn_rewards = {"冰雪瓷碗","朱砂瓷碗","青釉瓷碗"}, actions = {[1]="开始烧制"}, }, },
     ["npc_738"] = { id = 738, name = "密令护灵旗", shaguai_id = 738, jl = {{"密令护灵旗",1}}, task_cfg = { chapter = 6, task_type = "submit", map = "镇关帅府", submit = {{"镇关灵旗",5},{"大帅密令",10},{"金币",18880000}}, }, },
     ["npc_739"] = { id = 739, name = "幽影的分身", shaguai_id = 739, ch = "幽影之力", task_cfg = { chapter = 6, prev_task = "npc_726", prev_name = "幽影", prev_need = 1, task_type = "weakness_dungeon", map = "魔焰祭坛", kill_count = 1, reveal_cost = {{"幽影密函残页",10}}, fb_map = "mwsl", fb_time = 300, enter_pos = {29,27}, boss = "幽影的分身", boss_pos = {32,36}, half_fail_hp_pct = 50, actions = {[2]="揭示弱点",[3]="进入副本"}, }, },
-    ["npc_740"] = { id = 740, name = "上古寒冰剑", shaguai_id = 740, rwjl = {}, task_cfg = { chapter = 6, task_type = "weapon_craft", map = "冻魂冰窟", skill_title = "寒冰剑诀", craft_cost = {{"上古玄冰",55},{"千年陨铁",99},{"元宝",1000000},{"极寒之心",1}}, craft_reward = {{"寒冰剑",1}}, skill_item = "寒冰剑诀", weapon = "寒冰剑", actions = {[2]="立即合成"}, }, },
+    ["npc_740"] = { id = 740, name = "上古寒冰剑", shaguai_id = 740, rwjl = {}, task_cfg = { chapter = 6, task_type = "weapon_craft", map = "冻魂冰窟", skill_title = "寒冰剑诀", craft_cost = {{"上古玄冰",55},{"千年陨铁",99},{"元宝",1000000},{"极寒之心",1}}, craft_reward = {{"上古寒冰剑",1}}, skill_item = "寒冰剑诀", weapon = "上古寒冰剑", actions = {[2]="立即合成"}, }, },
     ["npc_103"] = {
         id = 103,
         name = "天书试炼",

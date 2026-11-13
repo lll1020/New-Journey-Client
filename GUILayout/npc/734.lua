@@ -1,4 +1,4 @@
-local npc = {}
+﻿local npc = {}
 
 local NPC_ID = 734
 local BASE = "res/custom/all_story_mission/6/"
@@ -9,7 +9,7 @@ local SPEC = {
     reward = {x = 178 + 240, y = 88 + 20 + 5},
     cost = {x = 260 + 250, y = 202 + 5},
     buttons = {
-        [1] = {x = 502 + 140, y = 130, skin = "res/custom/all_story_mission/5/717/2.png"},
+        [1] = {x = 502 + 140, y = 130, skin = "res/custom/all_story_mission/5/717/2.png", visible = true},
     },
 }
 
@@ -230,6 +230,9 @@ end
 
 local function _button_skin(actionSpec, label)
     if actionSpec and actionSpec.skin then
+        if string.sub(actionSpec.skin, 1, 4) == "res/" then
+            return actionSpec.skin
+        end
         return _asset(actionSpec.skin) or _skin(actionSpec.skin)
     end
     return DEFAULT_BUTTON

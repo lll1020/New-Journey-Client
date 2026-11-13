@@ -78,11 +78,14 @@ local function hasNeedAxe()
     if not item or not item.Index then
         return false
     end
+    local itemName = tostring(item.Name or "")
+    if itemName == "天命·神斧" then
+        return true
+    end
     local equipLevel = tonumber(Player:getEquipFieldByIndex(item.Index, 1)) or 0
     if equipLevel < 10 then
         return false
     end
-    local itemName = tostring(item.Name or "")
     return itemName ~= "" and string.find(itemName, "切割之斧", 1, true) ~= nil
 end
 
@@ -175,7 +178,7 @@ function npc.main(npcid, p2, p3, msgData)
                 local needItem = tostring(config.itme or "")
                 if isAxeNeed(needItem) then
                     if not hasNeedAxe() then
-                        SL:ShowSystemTips("<font color='#FFCC66'>进入金灵根试炼需要先穿戴切割之斧[lv10]或更高等级装备</font>")
+                        SL:ShowSystemTips("<font color='#FFCC66'>进入金灵根试炼需要穿戴切割之斧[lv10]及以上或天命·神斧</font>")
                         return
                     end
                 elseif needItem ~= "" and not hasNeedTitle(needItem) then

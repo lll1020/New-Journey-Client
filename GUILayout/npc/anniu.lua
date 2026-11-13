@@ -3872,6 +3872,9 @@ npc[11] = function(p2, p3, Data)
         if type(npc.data) == "table" and type(npc.data.ywl) == "table" and next(npc.data.ywl) ~= nil then
             rawset(_G, "XYL_YWL_CACHE", npc.data.ywl)
         end
+        if type(npc.data) == "table" then
+            rawset(_G, "XYL_STAR_CHART_CACHE", type(npc.data.star_chart) == "table" and npc.data.star_chart or nil)
+        end
         if _ywl_should_hide_storylog(npc.data) then
             _ywl_close_storylog()
             return

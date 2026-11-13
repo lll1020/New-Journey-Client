@@ -1,4 +1,4 @@
--- 异闻录：剧情完成判定辅助
+﻿-- 异闻录：剧情完成判定辅助
 local _xyl_name_map
 local function _xyl_norm_name(name)
     if not name then
@@ -34,6 +34,12 @@ local function _xyl_get_server_var(varName)
     return Player:getServerVar(varName)
 end
 local function _xyl_get_json(varName)
+    if varName == "T64" then
+        local cached = rawget(_G, "XYL_STAR_CHART_CACHE")
+        if type(cached) == "table" then
+            return cached
+        end
+    end
     return Player:JsonToTbl(_xyl_get_server_var(varName))
 end
 local function _xyl_get_num(varName)
@@ -482,6 +488,13 @@ local function _xyl_has_all_tianming()
 end
 -- 备注：剧情点验证入口（优先特殊逻辑，其次剧情完成）
 local function _xyl_has_shendao_cert(god)
+    local titleByGod = {
+        [1] = "杀神在世",
+        [2] = "神鬼见我需低眉",
+    }
+    if _xyl_has_title(titleByGod[tonumber(god) or 0]) then
+        return true
+    end
     local data = _xyl_get_json("T72")
     local gods = type(data.gods) == "table" and data.gods or {}
     local info = gods[tostring(tonumber(god) or 0)] or gods[tonumber(god) or 0] or {}
@@ -503,8 +516,9 @@ end
 local function _xyl_has_star_stage(stage)
     local data = _xyl_get_json("T64")
     local stages = type(data.stage) == "table" and data.stage or {}
-    local info = stages[tostring(tonumber(stage) or 0)] or stages[tonumber(stage) or 0] or {}
-    return (tonumber(info.full) or 0) >= 1
+    local stageKey = tostring(tonumber(stage) or 0)
+    local info = stages[stageKey] or stages[tonumber(stage) or 0] or {}
+    return info.full == true or (tonumber(info.full) or 0) >= 1
 end
 
 local function _xyl_check_task(name)
@@ -2182,7 +2196,7 @@ local npc_xyl = {
                 {"赤焰", tk = "npc_725", prev_task = "npc_724", prev_name = "守城士兵甲", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "边关烽城", 725, 39, 91}, desc = "护送赤焰，途中有刺客潜伏。\n<font color='#F4D179'>目标：</font>护送并击杀刺客，获取密信\n<font color='#F4D179'>进度：</font>%s"},
                 {"幽影", tk = "npc_726", prev_task = "npc_725", prev_name = "赤焰", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "森罗魔域", 726, 108, 91}, desc = "幽影盗走帝星本源，森罗魔气尚未平息。\n<font color='#F4D179'>目标：</font>击杀888只怪并提交森罗魔气\n<font color='#F4D179'>进度：</font>%s"},
                 {"幽影的分身", tk = "npc_739", prev_task = "npc_726", prev_need = 1, prev_name = "幽影", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "魔焰祭坛", 739, 138, 30}, desc = "先揭弱点，再入副本。\n<font color='#F4D179'>目标：</font>提交残页后进入副本击杀分身\n<font color='#F4D179'>进度：</font>%s"},
-                {"天玑道长", tk = "npc_727", prev_task = "npc_739", prev_name = "幽影的分身", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 727, 52, 77}, desc = "帝星本源归位，解除星象圣图封印。\n<font color='#F4D179'>目标：</font>完成星图之谜最终任务\n<font color='#F4D179'>进度：</font>%s"},
+                -- {"天玑道长", tk = "npc_727", prev_task = "npc_739", prev_name = "幽影的分身", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {4, 105, 727, 727}, desc = "帝星本源归位，解除星象圣图封印。\n<font color='#F4D179'>目标：</font>完成星图之谜最终任务\n<font color='#F4D179'>进度：</font>%s"},
             },
             name = "星图之谜",
             jqd = 66,
@@ -2196,10 +2210,10 @@ local npc_xyl = {
         {
             jq = {
                 {"盛世重游", tk = "npc_733", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 733, 51, 37}, desc = "重游古城，集齐四地信物再来交付。\n<font color='#F4D179'>目标：</font>提交四件城市任务道具\n<font color='#F4D179'>进度：</font>%s"},
-                {"万国之首", tk = "npc_734", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "长安西市", 734, 209, 126}, desc = "商契残页散落西市。\n<font color='#F4D179'>目标：</font>收集88张商契残页\n<font color='#F4D179'>进度：</font>%s"},
-                {"洛水杜康", tk = "npc_735", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "洛阳天街", 735, 85, 68}, desc = "酒意与泉眼相合，方得杜康。\n<font color='#F4D179'>目标：</font>备齐材料酿杜康酒\n<font color='#F4D179'>进度：</font>%s"},
-                {"大宋的菜肴", tk = "npc_736", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "汴京御街", 736, 91, 53}, desc = "食盒空置，菜肴才是答案。\n<font color='#F4D179'>目标：</font>提交食盒与菜肴\n<font color='#F4D179'>进度：</font>%s"},
-                {"天青色的秘密", tk = "npc_737", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "临安古渡", 737, 44, 73}, desc = "窑火三开，青釉方成。\n<font color='#F4D179'>目标：</font>完成烧制，直至出青釉瓷碗\n<font color='#F4D179'>进度：</font>%s"},
+                {"万国之首", tk = "npc_734", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = true, yd = {1, "长安西市", 734, 209, 126}, desc = "商契残页散落西市。\n<font color='#F4D179'>目标：</font>收集88张商契残页\n<font color='#F4D179'>进度：</font>%s"},
+                {"洛水杜康", tk = "npc_735", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = true, yd = {1, "洛阳天街", 735, 85, 68}, desc = "酒意与泉眼相合，方得杜康。\n<font color='#F4D179'>目标：</font>备齐材料酿杜康酒\n<font color='#F4D179'>进度：</font>%s"},
+                {"大宋的菜肴", tk = "npc_736", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = true, yd = {1, "汴京御街", 736, 91, 53}, desc = "食盒空置，菜肴才是答案。\n<font color='#F4D179'>目标：</font>提交食盒与菜肴\n<font color='#F4D179'>进度：</font>%s"},
+                {"天青色的秘密", tk = "npc_737", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = true, yd = {1, "临安古渡", 737, 44, 73}, desc = "窑火三开，青釉方成。\n<font color='#F4D179'>目标：</font>完成烧制，直至出青釉瓷碗\n<font color='#F4D179'>进度：</font>%s"},
             },
             name = "盛世重游",
             jqd = 71,
@@ -2230,7 +2244,7 @@ local npc_xyl = {
             jq = {
                 {"恶魔契约", tk = "npc_728", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "血契之地二层", 728, 66, 27}, desc = "以血换契，每十名玩家可得一次抽奖。\n<font color='#F4D179'>目标：</font>累计击杀玩家并抽满十次\n<font color='#F4D179'>进度：</font>%s"},
                 {"密令护灵旗", tk = "npc_738", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "镇关帅府", 738, 17, 21}, desc = "护灵旗碎，密令方出。\n<font color='#F4D179'>目标：</font>收集材料合成密令护灵旗\n<font color='#F4D179'>进度：</font>%s"},
-                {"上古寒冰剑", tk = "npc_740", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "冻魂冰窟", 740, 162, 108}, desc = "寒冰剑成，剑诀方可出世。\n<font color='#F4D179'>目标：</font>收集材料合成寒冰剑\n<font color='#F4D179'>进度：</font>%s"},
+                {"上古寒冰剑", tk = "npc_740", id = 999, jl = { { "剧情点", 1 } }, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "冻魂冰窟", 740, 162, 108}, desc = "上古寒冰剑成，剑诀方可出世。\n<font color='#F4D179'>目标：</font>收集材料合成上古寒冰剑\n<font color='#F4D179'>进度：</font>%s"},
             },
             name = "灵虚游历",
             jqd = 81,
@@ -2243,13 +2257,13 @@ local npc_xyl = {
         },
         {
         jq = {
-            {"完成兵神道自证", tk = "完成兵神道自证", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 77, 77, 113}, desc = "完成兵神道自证。\n<font color='#F4D179'>目标：</font>兵神道完成九阶自证\n<font color='#F4D179'>进度：</font>%s"},
-            {"完成鬼神道自证", tk = "完成鬼神道自证", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 77, 77, 113}, desc = "完成鬼神道自证。\n<font color='#F4D179'>目标：</font>鬼神道完成九阶自证\n<font color='#F4D179'>进度：</font>%s"},
-            {"获得全部世界符文", tk = "获得全部世界符文", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 84, 95, 129}, desc = "集齐七大世界符文。\n<font color='#F4D179'>目标：</font>激活全部世界符文\n<font color='#F4D179'>进度：</font>%s"},
-            {"星象圣图达到耀星", tk = "星象圣图达到耀星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 89, 113}, desc = "推进星象圣图至耀星。\n<font color='#F4D179'>目标：</font>完成耀星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
-            {"星象圣图达到圣星", tk = "星象圣图达到圣星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 89, 113}, desc = "推进星象圣图至圣星。\n<font color='#F4D179'>目标：</font>完成圣星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
-            {"星象圣图达到帝星", tk = "星象圣图达到帝星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 89, 113}, desc = "推进星象圣图至帝星。\n<font color='#F4D179'>目标：</font>完成帝星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
-            {"完成转生·六", tk = "完成转生·六", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 36, 83, 121}, desc = "完成转生·六，跨入更高境界。\n<font color='#F4D179'>目标：</font>完成转生·六\n<font color='#F4D179'>进度：</font>%s"},
+            {"完成兵神道自证", tk = "完成兵神道自证", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 77, 46, 37}, desc = "完成兵神道自证。\n<font color='#F4D179'>目标：</font>兵神道完成九阶自证\n<font color='#F4D179'>进度：</font>%s"},
+            {"完成鬼神道自证", tk = "完成鬼神道自证", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 77, 46, 37}, desc = "完成鬼神道自证。\n<font color='#F4D179'>目标：</font>鬼神道完成九阶自证\n<font color='#F4D179'>进度：</font>%s"},
+            {"获得全部世界符文", tk = "获得全部世界符文", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 84, 64, 46}, desc = "集齐七大世界符文。\n<font color='#F4D179'>目标：</font>激活全部世界符文\n<font color='#F4D179'>进度：</font>%s"},
+            {"星象圣图达到耀星", tk = "星象圣图达到耀星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 58, 37}, desc = "推进星象圣图至耀星。\n<font color='#F4D179'>目标：</font>完成耀星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
+            {"星象圣图达到圣星", tk = "星象圣图达到圣星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 58, 37}, desc = "推进星象圣图至圣星。\n<font color='#F4D179'>目标：</font>完成圣星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
+            {"星象圣图达到帝星", tk = "星象圣图达到帝星", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 85, 58, 37}, desc = "推进星象圣图至帝星。\n<font color='#F4D179'>目标：</font>完成帝星阶段全部点亮\n<font color='#F4D179'>进度：</font>%s"},
+            {"完成转生·六", tk = "完成转生·六", id = 999, jl = {}, fwdjy = nil, khdjy = _xyl_khdjy, need_receive = false, yd = {1, "六大陆主城", 37, 42, 34}, desc = "完成转生·六，跨入更高境界。\n<font color='#F4D179'>目标：</font>完成转生·六\n<font color='#F4D179'>进度：</font>%s"},
         },
         name = "灵虚秘闻",
         jqd = 61,
@@ -2548,6 +2562,21 @@ local function _xyl_get_task_progress_values(task, storyData)
             end
         end
         return nil, nil, _xyl_status_rich_text("未完成")
+    end
+    local shendaoGod = ({
+        ["完成兵神道自证"] = 1,
+        ["完成鬼神道自证"] = 2,
+    })[tk]
+    if shendaoGod then
+        return nil, nil, _xyl_status_rich_text(_xyl_has_shendao_cert(shendaoGod) and "已完成" or "未完成")
+    end
+    local starStage = ({
+        ["星象圣图达到耀星"] = 6,
+        ["星象圣图达到圣星"] = 7,
+        ["星象圣图达到帝星"] = 8,
+    })[tk]
+    if starStage then
+        return nil, nil, _xyl_status_rich_text(_xyl_has_star_stage(starStage) and "已完成" or "未完成")
     end
     local node = _xyl_get_story_node_by_tk(tk, storyData)
     if node == nil then

@@ -1508,7 +1508,8 @@ local function drawQuickActions(node, snapshot, npcid, selfSnapshot)
     local stealUsed = daily.count or 0
     local remain = math.max(0, stealLimit - stealUsed)
     local stealTip = string.format('今日还可偷 %s 次（上限 %s 次 / 目标最多 %s 次）', formatNumber(remain), formatNumber(stealLimit), formatNumber(stealCfg.perTargetDailyLimit or 0))
-    local likeTip = string.format('点赞每日对同一目标 %s 次，每次赠送 +%s 仙华', formatNumber(likeCfg.dailyLikePerTarget or 0), formatNumber(likeCfg.likeValue or 0))
+    local likeTip = string.format('每日对同一目标可点赞 %s 次，点赞者 +%s 仙华，被点赞者 +%s 仙华',
+        formatNumber(likeCfg.dailyLikePerTarget or 0), formatNumber(likeCfg.actorValue or 0), formatNumber(likeCfg.likeValue or 0))
 
     local targetName
     local gridIdInput = nil

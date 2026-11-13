@@ -294,7 +294,7 @@ local function _render_dialogs(node, key, data, cfg)
     end
     local story = data.T_dljq or {}
     local state = _toint(story[key])
-    if state >= 2 or _toint(story[key .. "_got"]) >= 1 then
+    if state >= 1 or _toint(story[key .. "_got"]) >= 1 then
         npc.dialogStep = 3
     else
         npc.dialogStep = math.max(1, math.min(3, _toint(npc.dialogStep, 1)))
@@ -419,7 +419,7 @@ function npc.main(_npcid, p2, _p3, msgData)
         npc.data.T_dljq = npc.data.T_dljq or {}
         npc.data.sg_data = npc.data.sg_data or {}
         local key = "npc_" .. tostring(NPC_ID)
-        if _toint(npc.data.T_dljq[key]) >= 2 or _toint(npc.data.T_dljq[key .. "_got"]) >= 1 then
+        if _toint(npc.data.T_dljq[key]) >= 1 or _toint(npc.data.T_dljq[key .. "_got"]) >= 1 then
             npc.dialogStep = 3
         else
             npc.dialogStep = 1

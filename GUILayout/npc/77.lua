@@ -89,6 +89,16 @@ local function rank(god)
     return math.max(1, toNumber(godState(god).rank, 1))
 end
 
+local function rankMultiplier(rankValue)
+    for _, key in ipairs({"rank_mul", "rank_rate"}) do
+        local multipliers = npc._config[key]
+        if type(multipliers) == "table" and multipliers[rankValue] ~= nil then
+            return toNumber(multipliers[rankValue], 1)
+        end
+    end
+    return 1 + (rankValue - 1) * toNumber(npc._config.rank_mul_step, 1)
+end
+
 local function power(god)
     return toNumber(godState(god).power, 0)
 end
@@ -97,32 +107,12 @@ local function cert(god)
     return toNumber(godState(god).cert, 0) >= 1
 end
 
-local function applyLocalPathChoice(god, path)
-    npc.data = npc.data or {}
-    npc.data.T_data = npc.data.T_data or {}
-    npc.data.T_data.gods = npc.data.T_data.gods or {}
-    local key = tostring(god)
-    local info = npc.data.T_data.gods[key] or {}
-    info.path = toNumber(path, 0)
-    info.rank = math.max(1, toNumber(info.rank, 1))
-    info.power = toNumber(info.power, 0)
-    info.kills = type(info.kills) == "table" and info.kills or {}
-    info.cert = toNumber(info.cert, 0)
-    npc.data.T_data.gods[key] = info
-end
-
 local function text(parent, name, x, y, size, color, value, font, ax, ay)
     local label = GUI:Text_Create(parent, name, x, y, size or 18, color or "#FFFFFF", tostring(value or ""))
     GUI:Text_setFontName(label, font or FONT_MAIN)
     GUI:Text_enableOutline(label, "#120806", 3)
     GUI:setAnchorPoint(label, ax == nil and 0.5 or ax, ay == nil and 0.5 or ay)
     return label
-end
-
-local function rich(parent, name, x, y, value, width, size)
-    local node = GUI:RichText_Create(parent, name, x, y, tostring(value or ""), width or 360, size or 18, "#FFFFFF", 0, nil, nil)
-    GUI:setAnchorPoint(node, 0, 1)
-    return node
 end
 
 local function button(parent, name, x, y, skin, cb)
@@ -208,6 +198,7 @@ local function renderHome(node, npcid)
             npc._view = selectedPath(god) > 0 and "upgrade" or "path"
             npc._god = god
             npc.render(npcid)
+            send(npcid, 9, god, {god = god})
         end)
     end
 end
@@ -269,6 +260,7 @@ local function renderPath(node, npcid, god)
             local skin = getPathBtnSkin(god, idx, idx == path and "state_bright" or "state_dark")
             if skin then
                 button(content, "path_tab_" .. idx, positions[idx][1], positions[idx][2], skin, function()
+                    if npc._path_preview[god] == idx then return end
                     renderPathContent(idx)
                 end)
             end
@@ -291,10 +283,6 @@ local function renderPath(node, npcid, god)
                 btnType = 2,
                 callback = function(atype)
                     if atype == 1 then
-                        applyLocalPathChoice(god, path)
-                        npc._god = god
-                        npc._view = "upgrade"
-                        npc.render(npcid)
                         send(npcid, 1, god, {god = god, path = path})
                     end
                 end,
@@ -309,138 +297,214 @@ local function renderPath(node, npcid, god)
     renderPathContent(selectedPreviewPath)
 end
 
-local function renderUpgrade(node, npcid, god)
-    local p = selectedPath(god)
-    if p <= 0 then
-        npc._view = "path"
-        npc.render(npcid)
-        return
+-- 数值变化只改已有文字，背景、按钮和材料图标保持复用。
+local function updateText(name, x, y, value, color, size)
+    local fields = npc._fields
+    local field = fields[name]
+    value = tostring(value)
+    if not field then
+        field = {node = text(npc.node, name, x, y, size or 18, color, value, FONT_MAIN, 0, 0.5)}
+        fields[name] = field
     end
-    GUI:Image_Create(node, "upgrade_bg", 0, 0, UPGRADE_BG[god])
-    renderBack(node, npcid)
-
-    local cfg = godCfg(god)
-    local pcfg = pathCfg(god, p)
-    local nextRank = rank(god) + 1
-    local maxRank = toNumber(npc._config.max_rank, 9)
-    local baseAttr = (pcfg.attr or {})[1] or {}
-    local baseValue = toNumber(baseAttr[2], 0)
-    local attrName = tostring(baseAttr[3] or "属性")
-    local nextGain = nextRank <= maxRank and (baseValue * nextRank) or (baseValue * rank(god))
-    local costYb = nextRank * toNumber(npc._config.upgrade_cost_base_yb, 500000)
-    local costFire = nextRank * toNumber(npc._config.upgrade_cost_fire, 10)
-    local costTable = {{"元宝", costYb}, {"业火结晶", costFire}}
-    local labelX = 398
-    local valueX = 504
-    local sectionY = {
-        need = 286,
-        power = 232,
-        gain = 178,
-        cost = 122,
-    }
-    local powerTipText = god == 1
-        and "<font color='#FFE7A0' size='18'>神力值获取</font><br></br><font color='#F5E6C6' size='16'>选择兵神道路线后生效</font><br></br><font color='#8DFF72' size='16'>击杀玩家：神力值·兵 +20</font><br></br><font color='#FFB85C' size='16'>升阶后历史击杀会按当前阶级回溯重算</font>"
-        or "<font color='#FFE7A0' size='18'>神力值获取</font><br></br><font color='#F5E6C6' size='16'>选择鬼神道路线后生效</font><br></br><font color='#8DFF72' size='16'>击杀六大陆怪物：神力值·鬼 +1</font><br></br><font color='#FFB85C' size='16'>升阶后历史击杀会按当前阶级回溯重算</font>"
-
-    if nextRank <= maxRank then
-        rich(node, "upgrade_need_text", valueX, sectionY.need - 7,
-            string.format("<font color='#F5E6C6' size='18'>当前阶段%d阶</font><br></br>", nextRank - 1),
-            255, 18
-        )
-        rich(node, "upgrade_power_text", valueX, sectionY.power + 5,
-            string.format("<font color='#8DFF72' size='18'>%s：%d/%d</font>", tostring(cfg.power_name or "神力值"), power(god), toNumber(npc._config.power_max, 1000)),
-            255, 18
-        )
-        local powerTip = GUI:Image_Create(node, "upgrade_power_tip", 730, sectionY.power - 143, UPGRADE_TIP_ICON)
-        bindDescTip(powerTip, powerTipText)
-        rich(node, "upgrade_gain_text", valueX, sectionY.gain + 13,
-            string.format("<font color='#FFB85C' size='18'>每次%s+%d</font>", attrName, nextGain),
-            255, 18
-        )
-        local costNode = GUI:Node_Create(node, "upgrade_cost_items", 0, 0)
-        checkItemNumByTable_img_kuang(costTable, nil, costNode)
-        GUI:setPosition(costNode, 492, 102)
-    else
-        rich(node, "upgrade_need_text", valueX, sectionY.need - 7,
-            "<font color='#FFD86B' size='18'>已满九阶，可前往神道自证。</font>",
-            255, 18
-        )
-        rich(node, "upgrade_power_text", valueX, sectionY.power + 5,
-            string.format("<font color='#8DFF72' size='18'>%s：%d/%d</font>", tostring(cfg.power_name or "神力值"), power(god), toNumber(npc._config.power_max, 1000)),
-            255, 18
-        )
-        local powerTip = GUI:Image_Create(node, "upgrade_power_tip", 730, sectionY.power - 143, UPGRADE_TIP_ICON)
-        bindDescTip(powerTip, powerTipText)
-        rich(node, "upgrade_gain_text", valueX, sectionY.gain + 13,
-            "<font color='#FFE7A0' size='18'>当前已达最高阶</font>",
-            255, 18
-        )
+    if field.value ~= value then
+        GUI:Text_setString(field.node, value)
+        field.value = value
     end
-
-    button(node, "upgrade_btn", 610, 57, UPGRADE_BTN, function()
-        send(npcid, 2, god, {god = god})
-    end)
-    button(node, "cert_page", 651, 333, CERT_PAGE_ON, function()
-        npc._view = "cert"
-        npc.render(npcid)
-    end)
-    button(node, "upgrade_page", 451, 333, UPGRADE_PAGE_OFF, function()
-        npc._view = "upgrade"
-        npc.render(npcid)
-    end)
+    if field.color ~= color then
+        GUI:Text_setTextColor(field.node, color)
+        field.color = color
+    end
 end
 
-local function renderCert(node, npcid, god)
-    local p = selectedPath(god)
-    if p <= 0 then
-        npc._view = "path"
-        npc.render(npcid)
-        return
+local function itemCount(name)
+    local bound = bind_money and bind_money[name]
+    if bound then
+        return toNumber(SL:GetMetaValue("ITEM_COUNT", bound[1]))
+            + toNumber(SL:GetMetaValue("ITEM_COUNT", bound[2]))
     end
-    GUI:Image_Create(node, "cert_bg", 0, 0, CERT_BG[god])
-    renderBack(node, npcid)
+    local index = SL:GetMetaValue("ITEM_INDEX_BY_NAME", name)
+    return index and toNumber(SL:GetMetaValue("ITEM_COUNT", index)) or 0
+end
 
-    button(node, "cert_btn", 610, 57, CERT_BTN, function()
-        send(npcid, 3, god, {god = god})
+-- 材料图标只创建一次；数量或需求改变时仅更新其文字与颜色。
+local function updateCosts(costs)
+    for i, cost in ipairs(costs) do
+        local slot = npc._costs[i]
+        if not slot then
+            local frame = GUI:Image_Create(npc.node, "cost_frame_" .. i, 492 + (i - 1) * 128 + 50, 87, "res/wy/public/58-60.png")
+            local index = SL:GetMetaValue("ITEM_INDEX_BY_NAME", cost[1])
+            if index then
+                local icon = GUI:ItemShow_Create(frame, "icon", 29, 30, {index = index, look = true})
+                GUI:setAnchorPoint(icon, 0.5, 0.5)
+            end
+            slot = {frame = frame}
+            npc._costs[i] = slot
+        end
+        GUI:setVisible(slot.frame, true)
+        local count = itemCount(cost[1])
+        local amount = function(v) return tostring(SL:GetSimpleNumber(v, 2)) end
+        updateText("cost_count_" .. i, 492 + (i - 1) * 128 + 50, 82,
+            amount(count) .. "/" .. amount(cost[2]), count >= cost[2] and "#4AE74A" or "#FB0000", 14)
+        GUI:setVisible(npc._fields["cost_count_" .. i].node, true)
+    end
+    for i = #costs + 1, #npc._costs do
+        GUI:setVisible(npc._costs[i].frame, false)
+        GUI:setVisible(npc._fields["cost_count_" .. i].node, false)
+    end
+end
+
+local function refreshUpgrade(god)
+    local cfg = godCfg(god)
+    local pcfg = pathCfg(god, selectedPath(god))
+    local currentRank = rank(god)
+    local nextRank = currentRank + 1
+    local maxRank = toNumber(npc._config.max_rank, 9)
+    local maxed = currentRank >= maxRank
+    local baseAttr = (pcfg.attr or {})[1] or {}
+    local baseValue = toNumber(baseAttr[2])
+    local attrName = tostring(baseAttr[3] or "属性")
+    local nextGain = math.floor(baseValue * rankMultiplier(math.min(nextRank, maxRank)))
+    local growth = godState(god).growth_attr or {}
+    local total = toNumber(growth[tostring(baseAttr[1])] or growth[baseAttr[1]])
+    local needPower = maxed and toNumber(npc._config.power_max, 1000)
+        or toNumber((npc._config.rank_need or {})[nextRank])
+    updateText("rank_text", 504, 268, string.format("%d阶 / %d阶", currentRank, maxRank), "#F5E6C6")
+    updateText("power_text", 504, 225, string.format("%d/%d%s", power(god), needPower, maxed and "" or "（升阶需求）"),
+        power(god) >= needPower and "#4AE74A" or "#FB0000")
+    updateText("gain_text", 504, 180, maxed and "已达最高阶"
+        or string.format("每次%s+%d", attrName, nextGain), "#FFB85C")
+    updateText("growth_text", 504 + 170 - 468, 180 - 114, string.format("已累计获得%s+%d", attrName, total), "#9FE2FF", 16)
+    local costs = {}
+    if not maxed then
+        costs = {{"元宝", nextRank * toNumber(npc._config.upgrade_cost_base_yb, 500000)},
+            {"业火结晶", nextRank * toNumber(npc._config.upgrade_cost_fire, 10)}}
+    end
+    updateCosts(costs)
+    GUI:setVisible(npc._actionButton, not maxed)
+    GUI:setVisible(npc._doneImage, maxed)
+end
+
+local function refreshCert(god)
+    local maxRank = toNumber(npc._config.max_rank, 9)
+    local needPower = toNumber(npc._config.certify_cost_power, 1000)
+    local needYb = toNumber(npc._config.certify_cost_yb, 4500000)
+    updateText("cert_rank", 410 - 240, 110, string.format("当前%d阶 / 需要%d阶", rank(god), maxRank),
+        rank(god) >= maxRank and "#4AE74A" or "#FB0000", 16)
+    updateText("cert_power", 410 - 240, 88, string.format("%s：%d/%d", tostring(godCfg(god).power_name or "神力值"), power(god), needPower),
+        power(god) >= needPower and "#4AE74A" or "#FB0000", 16)
+    updateText("cert_cost", 410 - 240, 66, string.format("元宝：%s/%s", SL:GetSimpleNumber(itemCount("元宝"), 2), SL:GetSimpleNumber(needYb, 2)),
+        itemCount("元宝") >= needYb and "#4AE74A" or "#FB0000", 16)
+    for _, name in ipairs({"cert_rank", "cert_power", "cert_cost"}) do
+        GUI:setVisible(npc._fields[name].node, not cert(god))
+    end
+    GUI:setVisible(npc._actionButton, not cert(god))
+    GUI:setVisible(npc._doneImage, cert(god))
+end
+
+local function renderGodPage(node, npcid, god, isCert)
+    GUI:Image_Create(node, "page_bg", 0, 0, isCert and CERT_BG[god] or UPGRADE_BG[god])
+    renderBack(node, npcid)
+    if isCert then
+        local certifyTitle = tostring(godCfg(god).certify_title or "")
+        if certifyTitle ~= "" then
+            local titleFrame = GUI:Image_Create(node, "certify_title", 720 - 130 + 124, 200, "res/wy/public/58_58_kuang.png")
+            local titleIndex = SL:GetMetaValue("ITEM_INDEX_BY_NAME", certifyTitle .. "[称号]")
+            local titleData = titleIndex and SL:GetMetaValue("ITEM_DATA", titleIndex) or nil
+            if titleData then
+                UiTools.showItemData(titleFrame, titleData)
+            end
+        end
+    end
+    npc._actionButton = button(node, "action_btn", 610, 35, isCert and CERT_BTN or UPGRADE_BTN, function()
+        send(npcid, isCert and 3 or 2, god, {god = god})
     end)
-    button(node, "upgrade_page", 451, 333, UPGRADE_PAGE_ON, function()
-        npc._view = "upgrade"
-        npc.render(npcid)
-    end)
-    button(node, "cert_page", 651, 333, CERT_PAGE_OFF, function()
+    npc._doneImage = GUI:Image_Create(node, "done", 610, 35, "res/wy/public/7_1.png")
+    GUI:setAnchorPoint(npc._doneImage, 0.5, 0.5)
+    button(node, "upgrade_page", 451, 333, isCert and UPGRADE_PAGE_ON or UPGRADE_PAGE_OFF, function()
         npc._view = "cert"
         npc.render(npcid)
+        send(npcid, 9, god, {god = god})
     end)
+    button(node, "cert_page", 651, 333, isCert and CERT_PAGE_OFF or CERT_PAGE_ON, function()
+        npc._view = "upgrade"
+        npc.render(npcid)
+        send(npcid, 9, god, {god = god})
+    end)
+    if not isCert then
+        local cfg = godCfg(god)
+        local perKill = toNumber(god == 1 and cfg.power_kill_player or cfg.power_kill_mon, god == 1 and 20 or 1)
+        local tip = string.format("%s：%s+%d<br></br>升阶不扣除神力，自证扣除%d点。<br></br>升阶后历史击杀按当前阶级回算成长。<br></br>进阶获得显示下一阶的单次成长。", god == 1 and "击杀玩家" or "击杀六大陆怪物",
+            tostring(cfg.power_name or "神力值"), perKill, toNumber(npc._config.certify_cost_power, 1000))
+        bindDescTip(GUI:Image_Create(node, "power_tip", 730, 89, UPGRADE_TIP_ICON), tip)
+    end
 end
 
 function npc.render(npcid)
-    local node = npc.node
-    if not node then
-        return
+    if not npc.node then return end
+    if (npc._view == "upgrade" or npc._view == "cert") and selectedPath(npc._god) <= 0 then
+        npc._view = "path"
+    elseif npc._view == "path" and selectedPath(npc._god) > 0 then
+        npc._view = "upgrade"
     end
-    GUI:removeAllChildren(node)
-    renderTop(node)
-    if npc._view == "path" then
-        renderPath(node, npcid, npc._god)
-    elseif npc._view == "upgrade" then
-        renderUpgrade(node, npcid, npc._god)
+    local page = npc._view .. ":" .. npc._god .. ":" .. selectedPath(npc._god)
+    if npc._pageNode ~= npc.node or npc._page ~= page then
+        GUI:removeAllChildren(npc.node)
+        npc._pageNode, npc._page = npc.node, page
+        npc._fields, npc._costs = {}, {}
+        renderTop(npc.node)
+        if npc._view == "path" then
+            renderPath(npc.node, npcid, npc._god)
+        elseif npc._view == "upgrade" or npc._view == "cert" then
+            renderGodPage(npc.node, npcid, npc._god, npc._view == "cert")
+        else
+            renderHome(npc.node, npcid)
+        end
+    end
+    if npc._view == "upgrade" then
+        refreshUpgrade(npc._god)
     elseif npc._view == "cert" then
-        renderCert(node, npcid, npc._god)
-    else
-        renderHome(node, npcid)
+        refreshCert(npc._god)
     end
 end
 
+-- 背包/货币变化只刷新已有控件；窗口关闭后不再访问旧节点。
+local function bindRefreshEvents(npcid)
+    local key = "npc_77_refresh"
+    local function refresh()
+        if npc._window and GUI:GetWindow(nil, "npc_" .. npcid) == npc._window.parent then
+            npc.render(npcid)
+        end
+    end
+    for _, event in ipairs({LUA_EVENT_MONEYCHANGE, LUA_EVENT_BAG_ITEM_CHANGE}) do
+        SL:UnRegisterLUAEvent(event, key)
+        SL:RegisterLUAEvent(event, key, refresh)
+    end
+    SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, key)
+    SL:RegisterLUAEvent(LUA_EVENT_CLOSEWIN, key, function(name)
+        if name ~= "npc_" .. npcid then return end
+        SL:UnRegisterLUAEvent(LUA_EVENT_MONEYCHANGE, key)
+        SL:UnRegisterLUAEvent(LUA_EVENT_BAG_ITEM_CHANGE, key)
+        SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, key)
+        npc.node, npc._pageNode, npc._page = nil, nil, nil
+    end)
+end
+
 function npc.main(npcid, p2, p3, msgData)
+    local window = GUI:GetWindow(nil, "npc_" .. npcid)
+    if p2 ~= 0 and not window then return end
     npc.data = SL:JsonDecode(msgData, false) or {}
     if p2 == 1 then
         npc._god = resolveActiveGod(p3)
         npc._view = resolveDefaultView(npc._god)
-    else
+    elseif p2 == 0 then
         npc._view = "home"
-        npc._god = resolveActiveGod(npc._god or 1)
+        npc._god = resolveActiveGod(npc._god)
     end
-    ensureWindow(npcid)
+    -- ensureWindow 会清空整窗，只在首次创建或重新打开时调用。
+    if not window or not npc._window or window ~= npc._window.parent then
+        ensureWindow(npcid)
+        bindRefreshEvents(npcid)
+    end
     npc.render(npcid)
 end
 

@@ -27,6 +27,53 @@ function npc.main(npcid, p2, p3, msgData)
     return npc.node
 end
 
+    local function updateRowMaxState(row, idx, cfg)
+        if (tonumber(npc.data.dj_data[tostring(idx)]) or 0) < cfg.max_level then
+            return false
+        end
+        local button = GUI:getChildByName(row, "Button")
+        if button then
+            button._clicking = false
+            GUI:unSchedule(button)
+            GUI:removeFromParent(button)
+        end
+        if not GUI:getChildByName(row, "tip_max") then
+            local tip = GUI:Text_Create(row, "tip_max", 106, 50, 30, "#FF0000", "已满级")
+            GUI:Text_setFontName(tip, "fonts/500.ttf")
+            GUI:setAnchorPoint(tip, 0.5, 0.5)
+        end
+        return true
+    end
+
+    local function updateAllDrinkState(node)
+        local isAllMax = true
+        for idx, cfg in ipairs(npc._config.config) do
+            if (tonumber(npc.data.dj_data[tostring(idx)]) or 0) < cfg.max_level then
+                isAllMax = false
+                break
+            end
+        end
+        local button = GUI:getChildByName(node, "Button")
+        if isAllMax then
+            if button then
+                GUI:removeFromParent(button)
+            end
+            GUI:removeChildByName(node, "all_max")
+            if not GUI:getChildByName(node, "all_max_icon") then
+                local icon = GUI:Image_Create(node, "all_max_icon", 310 + 557 - 60, 40, "res/wy/public/6_1.png")
+                GUI:setAnchorPoint(icon, 0.5, 0.5)
+            end
+        elseif not button then
+            GUI:removeChildByName(node, "all_max")
+            GUI:removeChildByName(node, "all_max_icon")
+            button = GUI:Button_Create(node, "Button", 310 + 557 - 60, 40, 'res/custom/one_city/btn_4.png')
+            GUI:setAnchorPoint(button, 0.5, 0.5)
+            GUI:addOnClickEvent(button, function()
+                SL:SendLuaNetMsg(100, npcid, 2, 0, "")
+            end)
+        end
+    end
+
     local function UI_updata(node) --界面渲染
         if not node then
             return
@@ -36,7 +83,6 @@ end
 
         local cllist = GUI:ListView_Create(node, "cllist", 280, 70,645, 380, 2)
         GUI:ListView_setItemsMargin(cllist, 3)
-        local hasAnyCanDrink = false
         for v,k in ipairs(npc._config.config) do
             local l = GUI:Image_Create(cllist, "img_bj_l_"..v, 0, 0, 'res/custom/one_city/14_itme_'..v..'.png')
            
@@ -53,16 +99,9 @@ end
             local itemShow = GUI:ItemShow_Create(l, "item", 106, 270, { index = SL:GetMetaValue("ITEM_INDEX_BY_NAME",k.cost[1][1]), look = true, bgVisible = false })
             itemShow:setAnchorPoint(cc.p(0.5, 0.5))
 
-            if (npc.data.dj_data[""..v] or 0) >= k.max_level then
-                local tip_max = GUI:Text_Create(l, "tip_max",106, 50, 30, "#FF0000", "已达最高等级")
-                GUI:Text_setFontName(tip_max, "fonts/500.ttf")
-                GUI:setAnchorPoint(tip_max, 0.5, 0.5)
-            else
+            if not updateRowMaxState(l, v, k) then
                 local Button= GUI:Button_Create(l, "Button", 106, 40, 'res/custom/one_city/btn_2.png')
                 GUI:setAnchorPoint(Button, 0.5, 0.5)
-                if checkItemNum(k.cost) then
-                    hasAnyCanDrink = true
-                end
                 GUI:addOnTouchEvent(Button, function(sender, type)
                     -- 触发控件（sender）：控件本身
                     -- 事件类型（type）：触摸阶段 0-3
@@ -102,15 +141,7 @@ end
         GUI:setAnchorPoint(EquipShow_16, 0.5, 0.5)
 
 
-        local Button = GUI:Button_Create(node, "Button", 310 + 557 - 60, 40, 'res/custom/one_city/btn_4.png')
-        GUI:setAnchorPoint(Button, 0.5, 0.5)
-        -- GUI:Button_setTitleText(Button, "全部饮用")
-        -- GUI:Button_setTitleColor(Button, "#F4E7B5")
-        -- GUI:Button_setTitleFontSize(Button, 14)
-        -- GUI:Button_titleEnableOutline(Button, "#110b05", 2)
-        GUI:addOnClickEvent(Button, function()
-            SL:SendLuaNetMsg(100, npcid, 2, 0, "")
-        end)
+        updateAllDrinkState(node)
 
 
 
@@ -124,23 +155,22 @@ end
         ensureWindow(npcid)
         UI_updata(npc.node)
     elseif p2 == 1 then
+        local previous = npc.data and npc.data.dj_data or {}
         npc.data = SL:JsonDecode(msgData,false)
-        --UI_updata(npc.node)
         local cllist = GUI:ui_delegate(npc.node).cllist
-        for v,k in ipairs(npc._config.config) do
-            
-            local l = GUI:ui_delegate(cllist)["img_bj_l_"..v]
-            GUI:removeChildByName(l, "text_cs")
-            -- GUI:removeChildByName(l, "text_attr")
-            GUI:setAnchorPoint(GUI:RichText_Create(l, "text_cs", 106, 20 + 68,
-                            SetCompletionProgress((npc.data.dj_data[""..v] or 0), k.max_level)
-            , 500, 30, "#f7f7de", 3,nil,nil,{outlineSize = 2,outlineColor = SL:ConvertColorFromHexString("#100808")})
-            , 0.5, 0.5)
-            -- GUI:setAnchorPoint(GUI:RichText_Create(l, "text_attr", 106, 160,
-            --                 "<font color='#FF00FF' size='18' >"..k.attr_desc.." + "..(npc.data.dj_data[""..v] or 0).."</font>"
-            -- , 500, 30, "#f7f7de", 3,nil,nil,{outlineSize = 2,outlineColor = SL:ConvertColorFromHexString("#100808")})
-            -- , 0.5, 0.5)
+        for idx, cfg in ipairs(npc._config.config) do
+            if previous[tostring(idx)] ~= npc.data.dj_data[tostring(idx)] then
+                local row = GUI:ui_delegate(cllist)["img_bj_l_"..idx]
+                GUI:removeChildByName(row, "text_cs")
+                local progress = GUI:RichText_Create(row, "text_cs", 106, 20 + 68,
+                    SetCompletionProgress((npc.data.dj_data[tostring(idx)] or 0), cfg.max_level),
+                    500, 30, "#f7f7de", 3, nil, nil,
+                    {outlineSize = 2, outlineColor = SL:ConvertColorFromHexString("#100808")})
+                GUI:setAnchorPoint(progress, 0.5, 0.5)
+            end
+            updateRowMaxState(GUI:ui_delegate(cllist)["img_bj_l_"..idx], idx, cfg)
         end
+        updateAllDrinkState(npc.node)
 
     end
 end
