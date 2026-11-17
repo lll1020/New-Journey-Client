@@ -80,9 +80,12 @@ end
         _bind_common_tip(rateTipIcon, rateTipText)
         if npc.data.dj_num < npc._config.max_level then
             local config = npc._config.config[npc.data.dj_num + 1]
+            local currentRatio = tonumber((npc._config.config[npc.data.dj_num] or {}).ratio or 0) or 0
+            local nextRatio = tonumber(config.ratio or 0) or 0
+            local nextCuttingGain = math.max(0, nextRatio - currentRatio)
             GUI:Text_setFontName(GUI:Text_Create(node, "desc1",500,351, 25, "#00FF00", _get_percent_text(npc.data.dj_num))
             , "fonts/502.ttf")
-            local desc2 = GUI:Text_Create(node, "desc2",490,300, 28, "#9DB9C8", "人物切割 + "..npc._config.config[npc.data.dj_num + 1].ratio)
+            local desc2 = GUI:Text_Create(node, "desc2",490,300, 28, "#9DB9C8", "人物切割 + "..nextCuttingGain)
             GUI:Text_setFontName(desc2, "fonts/502.ttf")
             GUI:Text_enableOutline(desc2, "#000000", 2)
             local cost_show = checkItemNumByTable_img_kuang(config.cost, nil,GUI:Node_Create(node, "cost_show", 0, 0))

@@ -41,7 +41,7 @@ local function UI_update(node)
     }
 
     checkItemNumByTable_img_kuang(costs, nil, GUI:Node_Create(node, "cost", 240 + 282,100 + 114))
-    ItemNumByTable_img_new({{"筑基丹",1}}, nil, GUI:Node_Create(node, "show", 240 + 90+ 20,100))
+    ItemNumByTable_img_new({{"筑基丹",1}}, nil, GUI:Node_Create(node, "show", 240 + 90+ 20 + 124,100))
 
     local button = GUI:Button_Create(node, "make", 390 + 394, 85, "res/custom/all_story_mission/6/ancient_ice_sword/immediate_compose.png")
     GUI:setAnchorPoint(button, 0.5, 0.5)

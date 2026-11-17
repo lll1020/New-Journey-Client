@@ -2020,6 +2020,9 @@ npc[1] = function(p2, p3, msgData)
                     GUI:addOnClickEvent(exit, function()
                         SL:JumpTo(29)
                     end)
+                    GUI:addOnClickEvent(sz, function()
+                        SL:JumpTo(23)
+                    end)
 
                     local syt = GUI:Button_Create(cbl, "sqt", width/2, cogin.h - 80 - 105 - 30, "res/wy/public/main_cbl_kbzl.png")
                     GUI:setAnchorPoint(syt, 0.5, 1)
@@ -5943,7 +5946,7 @@ npc[30] = function(p2, p3, Data)
             local tipLines = {
                 "1.每次砍树都会掉落仙府币，数量由斧头的品质来决定！",
                 "2.仙府币是炼丹的必备材料！",
-                "3.仙府币可以兑换盲盒！数量不限！",
+                "3.仙府币可以抓娃娃！数量不限！",
                 "4.仙府币可以升级[斧头]和[自动砍树]！",
             }
             local tipY = {236, 193, 150, 107}
@@ -8024,9 +8027,13 @@ npc[511] = function(p2, p3, Data)
             }
             local totalDays = #sevenRewards
             local todayIdx = claimed + 1
-            local todayCfg = sevenRewards[math.min(todayIdx, totalDays)]
+            local canClaimToday = todayIdx <= totalDays and loginDays >= todayIdx and onlineMinutes >= fldt_online_limit
+            local displayIdx = todayIdx
+            if not canClaimToday then
+                displayIdx = math.max(1, math.min(claimed, totalDays))
+            end
+            local todayCfg = sevenRewards[displayIdx]
             local canShow = todayCfg ~= nil
-            local canClaimToday = canShow and loginDays >= todayIdx and todayIdx <= totalDays
             local dayLayout = GUI:Layout_Create(Label_node, "seven_day_layout", 150, 0, 620, 200)
             local card = GUI:Node_Create(dayLayout, "seven_card_today", 0, 0)
             local rewardNode = GUI:Node_Create(card, "give_today", 0, 0)
@@ -8234,19 +8241,11 @@ npc[511] = function(p2, p3, Data)
             local grsb = {
             }
             for v, k in pairs(teshudata["fldt"]["grsb"]) do
-                if npc.ts_data["" .. v] == nil then
-                    table.insert(grsb, {
-                        idx = v,
-                        state = 0,
-                        name = k.name,
-                    })
-                else
-                    table.insert(grsb, {
-                        idx = v,
-                        state = npc.ts_data["" .. v],
-                        name = teshudata["fldt"]["grsb"][tonumber(v)].name,
-                    })
-                end
+                table.insert(grsb, {
+                    idx = v,
+                    state = fldt_get_reward_state(npc.ts_data, v),
+                    name = k.name,
+                })
             end
             sort_by_state(grsb)
             local totalPage = math.max(1, math.ceil(#grsb / 7))
@@ -8606,7 +8605,7 @@ npc[512] = function(p2, p3, Data)
         {name = "水灵根机制", content = "潮汐buff：水灵根专属叠层增益，技能命中目标可叠加潮汐层数，每层持续5秒并有叠层上限。\n潮汐真空机制：潮汐叠满后触发真空期，真空期内无法新增潮汐层数，已有层数正常衰减。"},
         {name = "新手养成", content = "1. 前期优先点亮主干节点，快速提升基础战力。\n2. 点亮M18枢纽后，根据自身喜好选择流派，深耕单流派。\n3. 优先镶嵌本命三级宝石，最大化专属战力。\n4. 前期不建议盲目跨灵根铺路，跨区属于后期养成内容。"},
         {name = "相生相克", content = "金打木伤害+25%；木攻击金时，金受到伤害+15%。\n木打土伤害+25%；土攻击木时，木受到伤害+15%。\n土打水伤害+25%；水攻击土时，土受到伤害+15%。\n水打火伤害+25%；火攻击水时，水受到伤害+15%。\n火打金伤害+25%；金攻击火时，火受到伤害+15%。"},
-        {name = "洗点规则", content = "单点洗点：可对单独天赋点进行洗点，消耗卸灵咒*1。每日免费发放1个卸灵咒，商城售价20灵石，打怪也有几率掉落。\n一键重置：重置除本命技能之外的所有已点亮天赋，消耗已点亮天赋数量*20灵石。\n战斗状态下不可使用洗点功能。\n本命灵根重置需消耗1000灵石。"},
+        {name = "洗点规则", content = "单点洗点：可对单独天赋点进行洗点，消耗20灵石。\n一键重置：重置除本命技能之外的所有已点亮天赋，消耗已点亮天赋数量*20灵石。\n战斗状态下不可使用洗点功能。\n本命灵根重置需消耗1000灵石。"},
         {name = "天书系统", content = "天书仙法：仙法没有强弱之分，只有适合你自己的搭配！\n部分仙法预览：\n极  沙老板          攻杀期间：PK增伤+50%，PK减伤+50%\n极  修罗血衣        击杀一名玩家，恢复20%最大生命值\n极  跺下            攻击有2%的几率使得对方玩家禁锢原地，持续2秒\n极  神力灌体        神力倍功+8%，人物攻击+10%，攻击力+1888\n极  名字长就牛比    对名字比自己短的玩家造成额外20%的伤害\n极  名字短就牛比    对名字比自己长的玩家造成额外20%的伤害"},
         {name = "仙府系统", content = "人在江湖打打杀杀，偶尔也要回家看看。\n仙府可以种植仙草，产出炼丹材料、神石碎片等。\n仙府可以炼丹，也可以拜访点赞其他人的仙府。\n仙府等级越高，可镶嵌的神石越多。\n仙府可以砍树，掉落的仙府币可用来抓娃娃抽盲盒，不同盲盒属性不同，还有超级隐藏款。"},
         {name = "其他系统", content = "灵兽：提高角色属性，召唤外显时还会增加本命灵根伤害。\n藏宝图：制作藏宝图，挖掘世界各地的宝藏。\n图鉴系统：击杀红名怪、获得专属装备后会收录进图鉴，可领取奖励。\n成就系统：丰富的成就等待逐一达成。\n其他玩法：更多玩法功能等待探索。"},

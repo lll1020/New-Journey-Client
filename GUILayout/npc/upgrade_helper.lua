@@ -204,7 +204,9 @@ local function _upgrade_check_tianshu()
 end
 local function _upgrade_check_linggen()
     local cached = rawget(_G, "LINGGEN_TALENT_TREE_STATE")
-    local data = type(cached) == "table" and cached or nil
+    local currentName = tostring(SL:GetMetaValue("USER_NAME") or "")
+    local cachedOwner = tostring(rawget(_G, "LINGGEN_TALENT_TREE_OWNER") or "")
+    local data = currentName ~= "" and cachedOwner == currentName and type(cached) == "table" and cached or nil
     if not data then
         data = _upgrade_get_server_json("T74")
     end
@@ -815,6 +817,7 @@ function UpgradeHelper.startAutoRefresh(intervalSec)
                 local state = _upgrade_get_server_json("T74")
                 if type(state) == "table" and next(state) ~= nil then
                     rawset(_G, "LINGGEN_TALENT_TREE_STATE", state)
+                    rawset(_G, "LINGGEN_TALENT_TREE_OWNER", tostring(SL:GetMetaValue("USER_NAME") or ""))
                 end
             end
             UpgradeHelper.registerOpenNpcButtons()

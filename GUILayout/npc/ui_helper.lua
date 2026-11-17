@@ -848,8 +848,11 @@ local function _linggen_root_cfg(idx)
 end
 
 local function _linggen_talent_state_from_server()
+    local currentName = tostring(SL:GetMetaValue("USER_NAME") or "")
     local cached = rawget(_G, "LINGGEN_TALENT_TREE_STATE")
-    if type(cached) == "table" and type(cached.nodes) == "table" then
+    local cachedOwner = tostring(rawget(_G, "LINGGEN_TALENT_TREE_OWNER") or "")
+    if currentName ~= "" and cachedOwner == currentName
+        and type(cached) == "table" and type(cached.nodes) == "table" then
         return cached
     end
     local raw = ""
@@ -860,6 +863,8 @@ local function _linggen_talent_state_from_server()
         raw = SL:GetMetaValue("SERVER_VALUE", "T74")
     end
     if type(raw) == "table" then
+        rawset(_G, "LINGGEN_TALENT_TREE_STATE", raw)
+        rawset(_G, "LINGGEN_TALENT_TREE_OWNER", currentName)
         return raw
     end
     if type(raw) ~= "string" or raw == "" then
@@ -870,11 +875,18 @@ local function _linggen_talent_state_from_server()
             return Player:JsonToTbl(raw)
         end)
         if ok and type(result) == "table" then
+            rawset(_G, "LINGGEN_TALENT_TREE_STATE", result)
+            rawset(_G, "LINGGEN_TALENT_TREE_OWNER", currentName)
             return result
         end
     end
     if SL and type(SL.JsonDecode) == "function" then
-        return SL:JsonDecode(raw, false) or {}
+        local result = SL:JsonDecode(raw, false) or {}
+        if type(result) == "table" then
+            rawset(_G, "LINGGEN_TALENT_TREE_STATE", result)
+            rawset(_G, "LINGGEN_TALENT_TREE_OWNER", currentName)
+        end
+        return result
     end
     return {}
 end

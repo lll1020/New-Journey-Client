@@ -3465,7 +3465,13 @@ local function publishTalentTreeState()
     if NPC_UI_HELPER then
         NPC_UI_HELPER._linggenTalentStateRequested = false
     end
+    if npc.isLookPlayer then
+        rawset(_G, "LINGGEN_TALENT_TREE_LOOK_STATE", npc.state)
+        rawset(_G, "LINGGEN_TALENT_TREE_LOOK_OWNER", tostring(SL:GetMetaValue("LOOK_USER_NAME") or ""))
+        return
+    end
     rawset(_G, "LINGGEN_TALENT_TREE_STATE", npc.state)
+    rawset(_G, "LINGGEN_TALENT_TREE_OWNER", tostring(SL:GetMetaValue("USER_NAME") or ""))
     if UpgradeHelper and type(UpgradeHelper.registerOpenNpcButtons) == "function" then
         UpgradeHelper.registerOpenNpcButtons()
     end
@@ -4215,6 +4221,7 @@ function npc.main(npcid, p2, p3, msgData)
     local payload = decode(msgData)
     local mode = tonumber(p2) or 0
     if mode == 8 then
+        npc.isLookPlayer = false
         if valid(npc.window) then
             refreshPayload(payload, false)
         else

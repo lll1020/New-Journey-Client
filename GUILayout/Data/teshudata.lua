@@ -566,7 +566,7 @@ teshudata = {
                         {name = "技能导师",icon = "res/buff_icon/476.PNG",attr = {},wz = "技能伤害+20%"},
                         -- 特殊逻辑：每日一次防掉落（QFunction-0.lua/xianfa_check_drop）
                         {name = "守财奴",icon = "res/buff_icon/477.PNG",attr = {},wz = " 每天获得1次防止身上装备掉落。（凌晨12点刷新）"},
-                        {name = "要钱不要命",icon = "res/buff_icon/478.PNG",attr = {{242,10000},{208,-2000}},wz = "打怪爆率+100%，最大生命-20%"},
+                        {name = "要钱不要命",icon = "res/buff_icon/478.PNG",attr = {{242,10000},{280,-20}},wz = "打怪爆率+100%，最大生命-20%"},
                         {name = "圣遗物我来了",icon = "res/buff_icon/479.PNG",attr = {},wz = "神兽圣遗物爆率+100%"},
                         -- 特殊逻辑：基础+每只3星神兽叠加（npc_24.lua/xianfa_refresh）
                         {name = "神兽大帝",icon = "res/buff_icon/480.PNG",attr = {},wz = "最终攻击+3%，最终生命+3%，每拥有一个3星神兽：最终攻击+3%，最终生命+3%"},
