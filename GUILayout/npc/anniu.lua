@@ -3458,6 +3458,8 @@ npc[11] = function(p2, p3, Data)
         return _ywl_get_current_dq(payload):match("^2_%d+_%d+$") ~= nil
     end
     local function _ywl_close_storylog()
+        SL:UnRegisterLUAEvent(LUA_EVENT_MONEYCHANGE, "xyl_story_points")
+        SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, "xyl_story_points")
         NPC_UI_HELPER.closeGuideByDomain("xyl")
         NPC_UI_HELPER.closeWindow(windowCache.storyLog)
         windowCache.storyLog = nil
@@ -3836,6 +3838,37 @@ npc[11] = function(p2, p3, Data)
         end
         local percent = total > 0 and math.floor(done * 100 / total) or 0
         return done, total, math.max(0, math.min(100, percent))
+    end
+    local function _ywl_refresh_story_points()
+        if not GUI:GetWindow(nil, "npc_ywl") or not is_valid_cobj(npc.node_11) then
+            return
+        end
+        local points = GUI:getChildByName(npc.node_11, "TMONEY")
+        if is_valid_cobj(points) then
+            local value = tostring(SL:GetMetaValue("TMONEY", "剧情点") or 0)
+            if GUI:Text_getString(points) ~= value then
+                GUI:Text_setString(points, value)
+            end
+        end
+        local progress = GUI:getChildByName(npc.node_11, "continent_progress")
+        if not is_valid_cobj(progress) then
+            return
+        end
+        local bar = GUI:getChildByName(progress, "bar_bg")
+        if not is_valid_cobj(bar) then
+            return
+        end
+        local done, total, percent = _ywl_collect_continent_progress(npc.l)
+        local label = GUI:getChildByName(bar, "progress_text")
+        local value = tostring(done) .. "/" .. tostring(total)
+        if is_valid_cobj(label) and GUI:Text_getString(label) ~= value then
+            GUI:Text_setString(label, value)
+        end
+        local fill = GUI:getChildByName(bar, "bar_fill")
+        local width = math.max(1, math.floor(128 * percent / 100))
+        if is_valid_cobj(fill) and GUI:getContentSize(fill).width ~= width then
+            GUI:setContentSize(fill, width, 18)
+        end
     end
     -- 展示本大陆全部伏妖录任务的剧情点领取进度。
     local function _ywl_render_continent_progress(node)
@@ -4467,9 +4500,13 @@ npc[11] = function(p2, p3, Data)
         end
         renderChapterList()
         renderTasks(npc.node_11)
-        SL:RegisterLUAEvent(LUA_EVENT_CLOSEWIN, "关闭界面", function(self)
+        SL:UnRegisterLUAEvent(LUA_EVENT_MONEYCHANGE, "xyl_story_points")
+        SL:RegisterLUAEvent(LUA_EVENT_MONEYCHANGE, "xyl_story_points", _ywl_refresh_story_points)
+        SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, "xyl_story_points")
+        SL:RegisterLUAEvent(LUA_EVENT_CLOSEWIN, "xyl_story_points", function(self)
             if self == "npc_ywl" then
-                SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, "关闭界面")
+                SL:UnRegisterLUAEvent(LUA_EVENT_MONEYCHANGE, "xyl_story_points")
+                SL:UnRegisterLUAEvent(LUA_EVENT_CLOSEWIN, "xyl_story_points")
             end
         end)
     elseif p2 == 2 then
@@ -4502,6 +4539,7 @@ npc[11] = function(p2, p3, Data)
             npc.l = tonumber(data.i) or npc.l
             npc.zj = tonumber(data.j) or npc.zj
         end
+        _ywl_refresh_story_points()
     elseif p2 == 3 then
         npc.data = SL:JsonDecode(Data, false)
         if type(npc.data) == "table" and type(npc.data.ywl) == "table" and next(npc.data.ywl) ~= nil then

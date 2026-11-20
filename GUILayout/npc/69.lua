@@ -43,7 +43,7 @@ function npc.main(npcid, p2, p3, msgData)
 
         -- 
         local sywCost = {{npc._config.config.ls[npc.titles_sign].syw, 1}, {"元宝", 1880000}, {"辉耀水晶", 88}}
-        local cost = checkItemNumByTable_img_kuang_compact(sywCost, nil, Label_node, 62)
+        local cost = checkItemNumByTable_img_kuang_compact(sywCost, nil, Label_node, 100)
         GUI:setPosition(cost, 430 + 160, 110)
         npc.data.T_data.syw = npc.data.T_data.syw or {}
 

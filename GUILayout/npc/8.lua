@@ -38,7 +38,7 @@ function npc.main(npcid, p2, p3, msgData)
             GUI:Text_enableOutline(emptyTip, "#000000", 2)
             return
         end
-        local attrDesc = GUI:RichText_Create(node, "attr_desc", 100, 330, "<font color='#00FF00'>人物生命+"..(npc._config.config[Player:getEquipFieldByIndex(item.Index, 1)] and npc._config.config[Player:getEquipFieldByIndex(item.Index, 1)].ex_arrt[1] or 1).."%</font>\n"..Player:showEquipBaseAttr(item), 200, 17, "#f7f7de", 3, nil, nil, {
+        local attrDesc = GUI:RichText_Create(node, "attr_desc", 100, 330, "<font color='#00FF00'>人物生命+"..(npc._config.config[tonumber(Player:getEquipFieldByIndex(item.Index, 1)) - 1] and npc._config.config[tonumber(Player:getEquipFieldByIndex(item.Index, 1)) - 1].ex_arrt[1] or 1).."%</font>\n"..Player:showEquipBaseAttr(item), 200, 17, "#f7f7de", 3, nil, nil, {
             outlineSize = 2,
             outlineColor = SL:ConvertColorFromHexString("#000000"),
         })

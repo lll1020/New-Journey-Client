@@ -1076,9 +1076,6 @@ teshudata = {
     ["npc_53"] = {
         id = 53,
         needitemnum = 10,
-        extra_cost = {
-            [3] = {{"高阶神石卷轴",1}},
-        },
         compose_desc = "十个相同品质的神石可以合成出更高一级的神石",
         open_rate = {
             rare = 8400,

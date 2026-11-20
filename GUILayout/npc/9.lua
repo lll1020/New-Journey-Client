@@ -222,11 +222,11 @@ function npc.main(npcid, p2, p3, msgData)
         end
         
         if item then
-            createPreviewLine("preview_cur_title", previewTopY, 18, "#EFAD21", string.format("当前属性  Lv.%d", math.max(1, equipLevel)))
-            createPreviewLine("preview_cur_attr", previewTopY - 26, 17, "#F7F7DE", string.format("人物攻击 + %d%%", equipLevel))
+            createPreviewLine("preview_cur_title", previewTopY, 18, "#EFAD21", string.format("当前属性  Lv.%d", math.max(0, equipLevel - 1)))
+            createPreviewLine("preview_cur_attr", previewTopY - 26, 17, "#F7F7DE", string.format("人物攻击 + %d%%", equipLevel - 1))
             if nextItem then
-                createPreviewLine("preview_next_title", previewTopY - 72, 18, "#56D8FF", string.format("升级预览  Lv.%d", equipLevel + 1))
-                createPreviewLine("preview_next_attr", previewTopY - 98, 17, "#F7F7DE", string.format("人物攻击 + %d%%", equipLevel + 1))
+                createPreviewLine("preview_next_title", previewTopY - 72, 18, "#56D8FF", string.format("升级预览  Lv.%d", equipLevel))
+                createPreviewLine("preview_next_attr", previewTopY - 98, 17, "#F7F7DE", string.format("人物攻击 + %d%%", equipLevel))
                 createPreviewLine("preview_next_desc", previewTopY - 124 - 30, 17, "#00FFFF", other_wz[cfgIdx][equipLevel] or "")
             else
                 createPreviewLine("preview_max", previewTopY - 72, 18, "#EFAD21", "已达最高等级")
