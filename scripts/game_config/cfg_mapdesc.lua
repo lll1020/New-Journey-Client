@@ -4105,5 +4105,15 @@ local config = {
 		bOutLine = 1,
 		sImgPath = "22222.png",
 	},
+	[417] = { 
+		ID = 417,
+		mapid = "二大陆主城",
+		X = 83,
+		Y = 101,
+		sShowName = "极光秘境",
+		nColor = 253,
+		bOutLine = 1,
+		sImgPath = "22222.png",
+	},
 }
 return config

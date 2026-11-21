@@ -561,7 +561,7 @@ teshudata = {
                         -- 特殊逻辑：隐身模式（npc_24.lua/_xianfa_set_invis）
                         {name = "我是六娃",icon = "res/buff_icon/474.PNG",attr = {},wz = "获得隐身效果（怪物无法看见你）"},
                         -- 特殊逻辑：等级上限+2且受伤+10%（npc_24.lua/xianfa_refresh + xianfa_struck_adjust）
-                        {name = "诅咒冠冕",icon = "res/buff_icon/475.PNG",attr = {},wz = "人物等级上限+2，但受到伤害+10%"},
+                        {name = "诅咒冠冕",icon = "res/buff_icon/475.PNG",attr = {},wz = "人物等级+2，但受到伤害+10%"},
                         -- 特殊逻辑：技能伤害+20%（npc_24.lua/_xianfa_apply_skill_bonus）
                         {name = "技能导师",icon = "res/buff_icon/476.PNG",attr = {},wz = "技能伤害+20%"},
                         -- 特殊逻辑：每日一次防掉落（QFunction-0.lua/xianfa_check_drop）
@@ -585,8 +585,8 @@ teshudata = {
                         -- 特殊逻辑：按高品质仙法数量叠加（npc_24.lua/xianfa_refresh）
                         {name = "仙法大佬",icon = "res/buff_icon/489.PNG",attr = {{300,2},{280,2},{281,2},{282,2},{283,2},{284,2},{285,2},{286,2},{287,2},{288,2},{289,2},{290,2},{291,2}},wz = "每拥有一个圣品仙法或极品仙法：全属性+2%"},
                         {name = "谁敢惹我",icon = "res/buff_icon/490.PNG",attr = {{76,2000},{77,2000}},wz = "PK增伤+20%，PK减伤+20%"},
-                        -- 特殊逻辑：150级后等级上限+5（npc_24.lua/xianfa_refresh）
-                        {name = "打破枷锁",icon = "res/buff_icon/491.PNG",attr = {},wz = "150级后等级+5"},
+                        -- 特殊逻辑：不计仙法加成达到150级后，人物等级+5（npc_24.lua/xianfa_refresh）
+                        {name = "打破枷锁",icon = "res/buff_icon/491.PNG",attr = {},wz = "不计仙法加成达到150级后，人物等级+5"},
                         -- 特殊逻辑：2%召唤元神协战50秒（npc_24.lua/xianfa_attack_trigger）
                         {name = "元神助战",icon = "res/buff_icon/492.PNG",attr = {},wz = "攻击有2%的几率召唤元神协助作战，元神拥有100%自身属性，持续50秒"},
                         {name = "寻宝大师",icon = "res/buff_icon/493.PNG",attr = {{246,8800},{242,18800}},wz = "专属爆率+88%，打怪爆率+188%"},
