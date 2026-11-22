@@ -111,6 +111,10 @@ local function _format_seconds(seconds)
     return string.format("%02d:%02d", m, s)
 end
 
+local function _format_summon_duration(levelCfg)
+    return tostring(math.max(0, math.floor(tonumber(levelCfg and levelCfg.time) or 0))) .. "秒"
+end
+
 local function _get_star_upgrade_need()
     local need = npc._config and npc._config.star_upgrade_need or nil
     local to2 = tonumber(need and need[1] or 3) or 3
@@ -420,13 +424,13 @@ function npc.main(npcid, p2, p3, msgData)
                 "",
                 string.format("<font color='#FFD36B'>当前亲密度 Lv.%d</font>", currentLevel),
                 "当前提供：" .. _get_lingshou_cut_text(currentCfg),
-                "当前召唤时间：" .. tostring((currentCfg and currentCfg.time) or 0) .. "秒",
+                "当前召唤时间：" .. _format_summon_duration(currentCfg),
             }
             if nextCfg then
                 lines[#lines + 1] = ""
                 lines[#lines + 1] = string.format("<font color='#FFD36B'>下一级亲密度 Lv.%d</font>", currentLevel + 1)
                 lines[#lines + 1] = "升级后提供：" .. _get_lingshou_cut_text(nextCfg)
-                lines[#lines + 1] = "升级后召唤时间：" .. tostring(nextCfg.time or 0) .. "秒"
+                lines[#lines + 1] = "升级后召唤时间：" .. _format_summon_duration(nextCfg)
             else
                 lines[#lines + 1] = ""
                 lines[#lines + 1] = "<font color='#FF7070'>已达最高亲密度</font>"
@@ -472,8 +476,9 @@ function npc.main(npcid, p2, p3, msgData)
         GUI:setAnchorPoint(eff,0.5, 0.5)
         local wz = GUI:Image_Create(npc.xjm_node, "wz1", 290, 430, "res/custom/four_city/lingshou/xjm/wz_"..npc.titles_sign..".png")
         GUI:setAnchorPoint(wz,0.5, 0.5)
-        GUI:Text_Create(wz, "qmd", 170, 31, 20, "#FF00FF", ((npc.ls_data.T_data.ls[""..npc.titles_sign] or 0) * 10) .."%")
-        GUI:Text_Create(wz, "zhsj", 170, 7, 18, "#00FFFF", npc._config.config.wy.det[npc.ls_data.T_data.ls[""..npc.titles_sign] or 1].time.."秒")
+        local level = tonumber(npc.ls_data.T_data.ls[tostring(npc.titles_sign)]) or 0
+        GUI:Text_Create(wz, "qmd", 170, 31, 20, "#FF00FF", (level * 10) .. "%")
+        GUI:Text_Create(wz, "zhsj", 170, 7, 18, "#00FFFF", _format_summon_duration(npc._config.config.wy.det[level]))
 
         -- GUI:Image_Create(npc.xjm_node, "wz2", 430, 415, "res/custom/four_city/lingshou/xjm/wz/wz_"..npc.titles_sign..".png")
 
@@ -1127,7 +1132,7 @@ function npc.main(npcid, p2, p3, msgData)
             local title = GUI:ui_delegate(npc.xjm_node).wz1
             local labels = GUI:ui_delegate(title)
             GUI:Text_setString(labels.qmd, (level * 10) .. "%")
-            GUI:Text_setString(labels.zhsj, tostring(levelCfg and levelCfg.time or 0) .. "秒")
+            GUI:Text_setString(labels.zhsj, _format_summon_duration(levelCfg))
             GUI_createLabel(npc.Label, npc.xjm_titles_sign or 1)
         end
     elseif p2 == 6 then

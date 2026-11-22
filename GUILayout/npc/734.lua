@@ -1,4 +1,4 @@
-﻿local npc = {}
+local npc = {}
 
 local NPC_ID = 734
 local BASE = "res/custom/all_story_mission/6/"
@@ -255,11 +255,9 @@ local function _render_buttons(node, key, data, cfg, useDemo)
             local function send()
                 SL:SendLuaNetMsg(100, NPC_ID, action.ew, 0, "")
             end
-            if state >= 2 and action.ew == 1 and SPEC.showComplete == true then
-                local completeSkin = _asset("submitted.png") or COMPLETE_SKIN
-                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, completeSkin)
+            if state >= 2 and action.ew == 1 then
+                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, COMPLETE_SKIN)
                 GUI:setAnchorPoint(done, 0.5, 0.5)
-                _make_touch(node, "btn_done_" .. action.ew, pos, send)
             elseif (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then
                 _make_touch(node, "btn_" .. action.ew, pos, send)
             else

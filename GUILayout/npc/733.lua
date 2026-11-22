@@ -273,8 +273,7 @@ local function _render_submit_slots(node, key, data, cfg)
         local done = _toint(submitState[tostring(idx)]) >= 1 or _toint((data.T_dljq or {})[key]) >= 2
         local pos = {x = slot.x or 0, y = slot.y or 0, w = slot.w or 98, h = slot.h or 42}
         if done then
-            local completeSkin = _asset("submitted.png") or COMPLETE_SKIN
-            local doneImg = GUI:Image_Create(node, "submit_done_" .. tostring(idx), pos.x, pos.y, completeSkin)
+            local doneImg = GUI:Image_Create(node, "submit_done_" .. tostring(idx), pos.x, pos.y, COMPLETE_SKIN)
             GUI:setAnchorPoint(doneImg, 0.5, 0.5)
         else
             local skin = _asset(slot.skin or "submit_button.png") or DEFAULT_BUTTON
@@ -297,8 +296,7 @@ local function _render_buttons(node, key, data, cfg, useDemo)
                 SL:SendLuaNetMsg(100, NPC_ID, action.ew, 0, "")
             end
             if state >= 2 and action.ew == 1 then
-                local completeSkin = _asset("submitted.png") or COMPLETE_SKIN
-                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, completeSkin)
+                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, COMPLETE_SKIN)
                 GUI:setAnchorPoint(done, 0.5, 0.5)
                 _make_touch(node, "btn_done_" .. action.ew, pos, send)
             elseif (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then

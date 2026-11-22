@@ -268,6 +268,12 @@ end
 
 local function _render_buttons(node, key, data, cfg, useDemo)
     local state = _toint((data.T_dljq or {})[key])
+    if state >= 2 then
+        local pos = SPEC.buttons[3]
+        local done = GUI:Image_Create(node, "task_done", pos.x, pos.y, COMPLETE_SKIN)
+        GUI:setAnchorPoint(done, 0.5, 0.5)
+        return
+    end
     local list = _sorted_actions(_actions(cfg))
     for idx, action in ipairs(list) do
         local actionSpec = (SPEC.buttons or {})[action.ew] or {}
@@ -276,12 +282,7 @@ local function _render_buttons(node, key, data, cfg, useDemo)
             local function send()
                 SL:SendLuaNetMsg(100, NPC_ID, action.ew, 0, "")
             end
-            if state >= 2 and action.ew == 1 then
-                local completeSkin = _asset("submitted.png") or COMPLETE_SKIN
-                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, completeSkin)
-                GUI:setAnchorPoint(done, 0.5, 0.5)
-                _make_touch(node, "btn_done_" .. action.ew, pos, send)
-            elseif (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then
+            if (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then
                 _make_touch(node, "btn_" .. action.ew, pos, send)
             else
                 local skin = _button_skin(actionSpec, action.label)

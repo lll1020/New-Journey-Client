@@ -129,8 +129,7 @@ local function _render_dialogs(node, key, data)
 
     local btnPos = _copy_pos(dialog.btnPos, DIALOG_BUTTON_POS)
     if state >= 2 then
-        local completeSkin = _asset("submitted.png") or COMPLETE_SKIN
-        local done = GUI:Image_Create(node, "dialog_done", btnPos.x, btnPos.y, completeSkin)
+        local done = GUI:Image_Create(node, "dialog_done", btnPos.x, btnPos.y, COMPLETE_SKIN)
         GUI:setAnchorPoint(done, 0.5, 0.5)
         return true
     end

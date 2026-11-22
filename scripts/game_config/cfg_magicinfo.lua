@@ -1351,7 +1351,7 @@ local config = {
 		magicName = "群体施毒术",
 		job = 2,
 		desc = "<群体施毒术:/FCOLOR=251>\\<可以同时对一个范围以内的人物或怪物进入施毒，范围与修炼等级有关/FCOLOR=250>",
-		priority = 0,
+		priority = 1,
 		type = 1,
 		icon = 6,
 		launchmode = 5,

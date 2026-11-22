@@ -2275,6 +2275,25 @@ npc[2] = function(p2, p3, msgData)
                 syncSelection(key, false)
             end
         end
+        local function materialIsSelected(groupKey, subgroupKey, itemIdx)
+            local state = shuju.xz[tostring(itemIdx)]
+            if state == nil then state = shuju.xz[subgroupKey] end
+            if state == nil then state = shuju.xz[groupKey] end
+            return state == 1
+        end
+        local function syncMaterialSelection(key, selected)
+            local state
+            if selected ~= nil then state = selected and 1 or 0 end
+            if shuju.xz[key] == state then return end
+            shuju.xz[key] = state
+            SL:SendLuaNetMsg(101, 2, 2, state == 1 and 1 or (state == 0 and 3 or 2), key)
+        end
+        local function setMaterialGroupSelection(subgroupKey, items, selected)
+            syncMaterialSelection(subgroupKey, selected)
+            for itemIdx in pairs(items) do
+                syncMaterialSelection(tostring(itemIdx), nil)
+            end
+        end
         local hs_tab_map = {
             [1] = "zzhs",
             [2] = "zsfj",
@@ -2581,6 +2600,7 @@ npc[2] = function(p2, p3, msgData)
         local function collect_current_select_keys()
             local keyMap = {
             }
+            local materialGroups = {}
             local category_key = hs_tab_map[npc.s]
             if not category_key then
                 return {
@@ -2665,8 +2685,12 @@ npc[2] = function(p2, p3, msgData)
                             local group_token = resolveRecycleGroupToken(v, subgroup_cfg)
                             local group_key = tostring(npc.s) .. "_" .. tostring(group_token)
                             local subgroup_key = group_key .. "_" .. tostring(vv)
-                            add_key(group_key)
-                            add_key(subgroup_key)
+                            if category_key == "clfj" then
+                                materialGroups[subgroup_key] = {groupKey = group_key, items = subgroup_cfg.l}
+                            else
+                                add_key(group_key)
+                                add_key(subgroup_key)
+                            end
                         end
                     end
                 end
@@ -2676,10 +2700,14 @@ npc[2] = function(p2, p3, msgData)
             for key, _ in pairs(keyMap) do
                 keys[#keys + 1] = key
             end
-            return keys
+            return keys, materialGroups
         end
         local function batch_set_current_select_state(isSelected)
-            local keys = collect_current_select_keys()
+            local keys, materialGroups = collect_current_select_keys()
+            for subgroupKey, group in pairs(materialGroups or {}) do
+                if not isSelected then syncMaterialSelection(group.groupKey, nil) end
+                setMaterialGroupSelection(subgroupKey, group.items, isSelected)
+            end
             for _, key in ipairs(keys) do
                 local current = shuju.xz[key] and shuju.xz[key] == 1 or false
                 if current ~= isSelected then
@@ -2784,7 +2812,13 @@ npc[2] = function(p2, p3, msgData)
                                 GUI:ItemShow_addReplaceClickEvent(itemShow, function()
                                     toggleRecycleSelection(bagIndex)
                                 end)
-                                local shouldSelect = hasGroupSelection(config) or shuju.xz["" .. bagItem.Index]
+                                local shouldSelect
+                                if config.gl == 6 then
+                                    local groupKey = "6_" .. tostring(config[1])
+                                    shouldSelect = materialIsSelected(groupKey, groupKey .. "_" .. tostring(config[2]), bagItem.Index)
+                                else
+                                    shouldSelect = hasGroupSelection(config) or shuju.xz["" .. bagItem.Index]
+                                end
                                 if shouldSelect then
                                     setRecycleSelection(bagIndex, true)
                                 end
@@ -2949,14 +2983,20 @@ npc[2] = function(p2, p3, msgData)
                 end
                 npc.recycle_subgroup_key_by_tab[npc.s] = selected_entry.subgroup_key
                 local function subgroup_all_selected(subgroup_entry)
-                    if (shuju.xz[subgroup_entry.group_key] and shuju.xz[subgroup_entry.group_key] == 1) or (shuju.xz[subgroup_entry.subgroup_key] and shuju.xz[subgroup_entry.subgroup_key] == 1) then
+                    if category_key ~= "clfj" and ((shuju.xz[subgroup_entry.group_key] and shuju.xz[subgroup_entry.group_key] == 1) or (shuju.xz[subgroup_entry.subgroup_key] and shuju.xz[subgroup_entry.subgroup_key] == 1)) then
                         return true
                     end
                     local hasEntry = false
                     for item_idx, item_cfg in sorted_pairs(subgroup_entry.cfg.l) do
                         if not isRecycleTitleItem(item_cfg) then
                             hasEntry = true
-                            if not (shuju.xz[tostring(item_idx)] and shuju.xz[tostring(item_idx)] == 1) then
+                            local selected
+                            if category_key == "clfj" then
+                                selected = materialIsSelected(subgroup_entry.group_key, subgroup_entry.subgroup_key, item_idx)
+                            else
+                                selected = shuju.xz[tostring(item_idx)] == 1
+                            end
+                            if not selected then
                                 return false
                             end
                         end
@@ -2964,6 +3004,9 @@ npc[2] = function(p2, p3, msgData)
                     return hasEntry
                 end
                 local function item_is_selected(subgroup_entry, item_idx)
+                    if category_key == "clfj" then
+                        return materialIsSelected(subgroup_entry.group_key, subgroup_entry.subgroup_key, item_idx)
+                    end
                     return (shuju.xz[subgroup_entry.group_key] and shuju.xz[subgroup_entry.group_key] == 1)
                         or (shuju.xz[subgroup_entry.subgroup_key] and shuju.xz[subgroup_entry.subgroup_key] == 1)
                         or (shuju.xz[tostring(item_idx)] and shuju.xz[tostring(item_idx)] == 1)
@@ -3021,12 +3064,12 @@ npc[2] = function(p2, p3, msgData)
                             return
                         end
                         local selected = GUI:CheckBox_isSelected(self)
-                        syncSelection(subgroup_entry.subgroup_key, selected)
-                        if selected then
-                            clearSelectionIfNeeded(subgroup_entry.group_key)
+                        if category_key == "clfj" then
+                            setMaterialGroupSelection(subgroup_entry.subgroup_key, subgroup_entry.cfg.l, selected)
                         else
+                            syncSelection(subgroup_entry.subgroup_key, selected)
                             clearSelectionIfNeeded(subgroup_entry.group_key)
-                            clearSelectionIfNeeded(subgroup_entry.subgroup_key)
+                            if not selected then clearSelectionIfNeeded(subgroup_entry.subgroup_key) end
                         end
                         refresh_dual_pane_selection_state()
                         if refresh_bulk_select_state then
@@ -3115,9 +3158,14 @@ npc[2] = function(p2, p3, msgData)
                             if dual_refresh_lock then
                                 return
                             end
-                            syncSelection(tostring(item_idx), GUI:CheckBox_isSelected(self))
-                            clearSelectionIfNeeded(selected_entry.group_key)
-                            clearSelectionIfNeeded(selected_entry.subgroup_key)
+                            local selected = GUI:CheckBox_isSelected(self)
+                            if category_key == "clfj" then
+                                syncMaterialSelection(tostring(item_idx), selected)
+                            else
+                                syncSelection(tostring(item_idx), selected)
+                                clearSelectionIfNeeded(selected_entry.group_key)
+                                clearSelectionIfNeeded(selected_entry.subgroup_key)
+                            end
                             refresh_dual_pane_selection_state()
                             if refresh_bulk_select_state then
                                 refresh_bulk_select_state()
@@ -3333,8 +3381,20 @@ npc[2] = function(p2, p3, msgData)
         local CheckBox5
         local bulk_checkbox_lock = false
         refresh_bulk_select_state = function()
-            local keys = collect_current_select_keys()
+            local keys, materialGroups = collect_current_select_keys()
             local allSelected = #keys > 0
+            if materialGroups and next(materialGroups) then
+                allSelected = true
+                for subgroupKey, group in pairs(materialGroups) do
+                    for itemIdx in pairs(group.items) do
+                        if not materialIsSelected(group.groupKey, subgroupKey, itemIdx) then
+                            allSelected = false
+                            break
+                        end
+                    end
+                    if not allSelected then break end
+                end
+            end
             for _, key in ipairs(keys) do
                 if not (shuju.xz[key] and shuju.xz[key] == 1) then
                     allSelected = false
@@ -8361,7 +8421,12 @@ npc[511] = function(p2, p3, Data)
                 local ownerDisplayName = ownerName ~= "" and ownerName or "※虚位以待※"
                 local ownerColor = ownerName ~= "" and "#00FF00" or "#FFFFFF"
                 GUI:Text_Create(l, "owner_" .. i, 300, 8, 18, ownerColor, ownerDisplayName)
-                if v.state == 1 or v.state == 3 then
+                if v.state == 2 then
+                    local claimed = state_info[2]
+                    local label = GUI:Text_Create(l, "claimed", 503, 18, 18, claimed.color, claimed.text)
+                    GUI:setAnchorPoint(label, 0.5, 0.5)
+                    GUI:Text_enableOutline(label, "#100808", 2)
+                elseif v.state == 1 or v.state == 3 then
                     local Button = GUI:Button_Create(l, "Button", 505 - 55, -2, "res/public/1900000660.png")
                     fldt_apply_state_button(Button, v.state)
                     GUI:addOnClickEvent(Button, function()
