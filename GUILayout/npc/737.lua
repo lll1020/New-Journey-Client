@@ -249,13 +249,10 @@ end
 local function _render_buttons(node, key, data, cfg, useDemo)
     local story = data.T_dljq or {}
     local state = _toint(story[key])
-    local burnRewards = (cfg.task_cfg or {}).burn_rewards
-    local burnLimit = type(burnRewards) == "table" and #burnRewards or 3
-    local allBurnsDone = _toint(story[key .. "_burn"]) >= burnLimit
-    if state >= 2 and not allBurnsDone then
-        local done = GUI:Image_Create(node, "task_done", 690, 82, COMPLETE_SKIN)
-        GUI:setAnchorPoint(done, 0.5, 0.5)
-    end
+    -- if state >= 2 then
+    --     local done = GUI:Image_Create(node, "task_done", 690, 82, COMPLETE_SKIN)
+    --     GUI:setAnchorPoint(done, 0.5, 0.5)
+    -- end
     local list = _sorted_actions(_actions(cfg))
     for idx, action in ipairs(list) do
         local actionSpec = (SPEC.buttons or {})[action.ew] or {}
@@ -264,10 +261,7 @@ local function _render_buttons(node, key, data, cfg, useDemo)
             local function send()
                 SL:SendLuaNetMsg(100, NPC_ID, action.ew, 0, "")
             end
-            if state >= 2 and allBurnsDone and action.ew == 1 then
-                local done = GUI:Image_Create(node, "done_" .. action.ew, pos.x, pos.y, COMPLETE_SKIN)
-                GUI:setAnchorPoint(done, 0.5, 0.5)
-            elseif (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then
+            if (useDemo and actionSpec.visible ~= true) or actionSpec.transparent then
                 _make_touch(node, "btn_" .. action.ew, pos, send)
             else
                 local skin = _button_skin(actionSpec, action.label)
