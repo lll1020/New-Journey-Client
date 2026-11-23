@@ -527,7 +527,7 @@ teshudata = {
                         {name = "鹰眼",icon = "res/buff_icon/454.PNG",attr = {{28,10}},wz = "忽视目标防御+10%"},
                         {name = "猎手本能",icon = "res/buff_icon/455.PNG",attr = {{72,15}},wz = "对怪暴击+15%"},
                         {name = "身经百战",icon = "res/buff_icon/456.PNG",attr = {{206,500},{208,500}},wz = "伤害减免+5%，最大生命+5%"},
-                        {name = "狂战暴血",icon = "res/buff_icon/457.PNG",attr = {{208,-1000},{28,20}},wz = "最大生命-10%，忽视目标防御+20%"},
+                        {name = "狂战暴血",icon = "res/buff_icon/457.PNG",attr = {{280,-10},{28,20}},wz = "最大生命-10%，忽视目标防御+20%"},
                         -- 特殊逻辑：击杀玩家回血5%最大HP（npc_24.lua/_xianfa_on_killplay）
                         {name = "饮血剑",icon = "res/buff_icon/458.PNG",attr = {},wz = "杀死一名玩家后：恢复5%最大生命值"},
                         -- 特殊逻辑：血量<50%加双防，需定时监控（npc_24.lua/xianfa_apply_hp_state）
@@ -1476,8 +1476,6 @@ teshudata = {
         name = "残魂商店",
         point_name = "残魂值",
         fire_name = "业火值",
-        -- 界面文案与基础积分获取配置。
-        die_add_point = 10,
         -- 最终称号规则：目标加成、额外伤害与延迟等级奖励。
         title_reward = {
             name = "向死而生",
@@ -1486,14 +1484,9 @@ teshudata = {
             level_need = 150,
             level_add = 1,
         },
-        -- 净化道具配置，供 stdmodefunc58 消耗使用。
-        cleanse = {
-            item = "净业符",
-            reduce = 30,
-        },
         -- 残魂商店内可兑换的条目配置。
         shop = {
-            [1] = {name = "净业符", cost = 5, limit = 0, reward = {kind = "item", give = {{"净业符",1}}}, desc = "业火值-30"},
+            [1] = {name = "净业符", cost = 5, limit = 0, reward = {kind = "item", give = {{"净业符",1}}}, desc = "每24小时可使用1次，使用后业火值清零并保持平静24小时"},
             [2] = {name = "六大陆专属装备随机宝箱", cost = 20, limit = 0, reward = {kind = "item", give = {{"六大陆专属装备随机宝箱",1}}}, desc = "开启后随机获得六大陆专属装备*1"},
             [3] = {name = "称号：向死而生", cost = 100, limit = 1, reward = {kind = "title", name = "向死而生"}, desc = "对天罚猎杀者额外造成20%伤害，150级后等级+1"},
         },

@@ -108,27 +108,18 @@ function npc.main(npcid, p2, p3, msgData)
         end
         SL:SendLuaNetMsg(100, npcid, 2, 0, SL:JsonEncode({caowei = slot}))
     end
-    local function _is_mainline18_free_refresh()
-        local rwid = tonumber(cogin and cogin.sjtb and (cogin.sjtb.zxrwid or cogin.sjtb.rwid) or 0) or 0
-        local count = tonumber(npc.data and npc.data.T_data and npc.data.T_data.xianfa_refresh_count or 0) or 0
-        return rwid == 18 and count < 3, count
-    end
     local function _try_refresh_xianfa(slot)
         if _ts_is_look_player() then
             return
         end
         local function _refresh_without_best_token()
-            if _is_mainline18_free_refresh() then
-                _send_normal_xianfa_refresh(slot)
-                return
-            end
             if _get_item_count("仙法卷轴") > 0 then
                 _send_normal_xianfa_refresh(slot)
                 return
             end
             SL:OpenCommonTipsPop({str="仙法卷轴不足，无法刷新仙法！\n\n仙法卷轴：①首充礼包②仙法卷轴残页合成③马上发财\n仙法卷轴残页：①在线奖励②冲级奖励③马上发财",btnType=1})
         end
-        if not _is_mainline18_free_refresh() and checkItemNum({{"极品仙法卷轴",1}}) then
+        if _get_item_count("极品仙法卷轴") > 0 then
             SL:OpenCommonTipsPop({str="是否要使用极品仙法卷轴，必可得到极品仙法！",btnType=2,callback=function(atype,param)
                 if atype == 1 then
                     SL:SendLuaNetMsg(100, npcid, 2, 2, SL:JsonEncode({caowei = slot}))
@@ -387,12 +378,18 @@ function npc.main(npcid, p2, p3, msgData)
                 if item then
                     local level = GUI:Text_Create(Label_node, "level",30 + 288,40 + 93, 30, "#FF0000", "天书【lv."..(npc.data.T_data.level or 0).."】")
                     GUI:Text_setFontName(level, "fonts/501.ttf")
-                    local new_config = npc._config.details[1].details[(npc.data.T_data.level or 0) + 1]
-                    local old_config = npc._config.details[1].details[(npc.data.T_data.level or 0)]
+                    local upgrade = npc._config.details[1]
+                    local tianshu_level = npc.data.T_data.level or 0
+                    local is_max_level = tianshu_level >= upgrade.max_level
+                    local new_config = not is_max_level and upgrade.details[tianshu_level + 1]
+                    local old_config = upgrade.details[math.min(tianshu_level, upgrade.max_level)]
+                    local jf_config = is_max_level and old_config or new_config
+                    local jf_max = jf_config and tonumber(jf_config.jf) or 0
+                    local jf_cur = is_max_level and jf_max or math.min(tonumber(npc.data.T_data.jf) or 0, jf_max)
                     local jdt = GUI:LoadingBar_Create(Label_node, "jdt", 726,227,"res/custom/tianshu/qh/jdt.png", 0)
-                    GUI:LoadingBar_setPercent(jdt, (npc.data.T_data.jf or 0) / (new_config and new_config.jf or 0) * 100)
+                    GUI:LoadingBar_setPercent(jdt, jf_max > 0 and jf_cur / jf_max * 100 or 0)
                     GUI:RichText_Create(Label_node, "text_name", 795,224,
-                        SetCompletionProgress_14((npc.data.T_data.jf or 0), (new_config and new_config.jf or 0))
+                        SetCompletionProgress_14(jf_cur, jf_max)
                     , 500, 20, "#f7f7de", 3,nil,nil,{outlineSize = 2,outlineColor = SL:ConvertColorFromHexString("#100808")})
                     -- local kuang = GUI:Image_Create(Label_node, "kuang", 200, 250, "res/wy/public/70_70_k.png")
                     -- UiTools.showItemData(kuang, item)
@@ -602,17 +599,12 @@ function npc.main(npcid, p2, p3, msgData)
                         GUI:setContentSize(guang, 180, 30)
                         GUI:setContentSize(GUI:Image_Create(guang, "img1", 0, 0, "res/wy/public/input.png"), 180, 30)
                         GUI:setContentSize(GUI:Image_Create(guang, "img2", 0, 0, "res/wy/public/jdtk_1.png"), 100, 30)
-                        local isFreeRefresh, freeRefreshCount = _is_mainline18_free_refresh()
-                        if isFreeRefresh then
-                            GUI:Text_Create(guang, "text", 12, 5, 18, "#45ff93", string.format("免费刷新：%d/3", freeRefreshCount))
-                        else
-                            GUI:Text_Create(guang, "text", 5, 5, 18, "#FFFFFF", "刷新消耗：")
-                            GUI:setScale(GUI:ItemShow_Create(guang, "icon",105, 5, {index = SL:GetMetaValue("ITEM_INDEX_BY_NAME","仙法卷轴"),look = true,}), 0.6)
-                            local currentTokenCount = SL:GetMetaValue("ITEM_COUNT", SL:GetMetaValue("ITEM_INDEX_BY_NAME","仙法卷轴"))
-                            local drawOnceCost = 1
-                            local currentTokenColor = currentTokenCount >= drawOnceCost and "#45ff93" or "#ff6666"
-                            GUI:RichText_Create(guang, "num", 130, 5, string.format("<font color='%s'>%s</font><font color='#FFFFFF'>/%s</font>", currentTokenColor, tostring(currentTokenCount), tostring(drawOnceCost)), 150, 16, "#FFFFFF", 0, nil, nil)
-                        end
+                        GUI:Text_Create(guang, "text", 5, 5, 18, "#FFFFFF", "刷新消耗：")
+                        GUI:setScale(GUI:ItemShow_Create(guang, "icon",105, 5, {index = SL:GetMetaValue("ITEM_INDEX_BY_NAME","仙法卷轴"),look = true,}), 0.6)
+                        local currentTokenCount = _get_item_count("仙法卷轴")
+                        local drawOnceCost = 1
+                        local currentTokenColor = currentTokenCount >= drawOnceCost and "#45ff93" or "#ff6666"
+                        GUI:RichText_Create(guang, "num", 130, 5, string.format("<font color='%s'>%s</font><font color='#FFFFFF'>/%s</font>", currentTokenColor, tostring(currentTokenCount), tostring(drawOnceCost)), 150, 16, "#FFFFFF", 0, nil, nil)
                         if npc._xf_skip_anim == nil then
                             npc._xf_skip_anim = _get_xianfa_skip_anim_default()
                         end

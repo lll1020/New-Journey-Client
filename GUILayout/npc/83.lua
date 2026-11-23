@@ -29,10 +29,10 @@ local FONT_MAIN = "fonts/font4.ttf"
 local FONT_TITLE = "fonts/502.ttf"
 local SHOP_SCROLL_RECT = {x = 8, y = 107, width = 720, height = 224}
 local SHOP_ROW_HEIGHT = 74
-local TABLE_LEFT = 38
-local TABLE_RIGHT = 708 + 30
-local TABLE_TOP = 334
-local TABLE_BOTTOM = 110
+local TABLE_LEFT = 38 - 20
+local TABLE_RIGHT = 708 + 50
+local TABLE_TOP = 334 + 10
+local TABLE_BOTTOM = 110 + 10
 local COL_SPLIT_1 = 410 - 30
 local COL_SPLIT_2 = 548 - 30
 local COL_SPLIT_3 = 646 - 30
@@ -41,7 +41,7 @@ local WINDOW_OPTS = {
     background = {skin = "res/wy/public/tongyong_0.png", eff = false},
     closeButton = {x = 742, y = 500, skin = "res/wy/public/close_red_big.png"},
     title = {x = 56, y = 464, skin = TITLE_BANNER_SKIN},
-}
+} 
 
 local function toNumber(value, defaultValue)
     local num = tonumber(value)
@@ -152,7 +152,7 @@ local function renderTableLines(node, rowCount)
 end
 
 local function renderRewardPreview(parent, cfg)
-    local box = GUI:Image_Create(parent, "reward_box", 0 + 30, 0, ITEM_BOX_SKIN)
+    local box = GUI:Image_Create(parent, "reward_box", 0 + 30, 7, ITEM_BOX_SKIN)
     local info = getRewardDisplayInfo(cfg)
     if not info then
         createText(box, "reward_empty", 29, 29, 12, "#A0A0A0", "暂无", FONT_MAIN, 0.5, 0.5)
@@ -224,22 +224,22 @@ local function renderSummary(node, npcid)
     createText(pointBg, "point_label", 16, 20, 21, "#FFE6A3", pointName .. "：", FONT_TITLE, 0, 0.5)
     createText(pointBg, "point_value", 156, 20, 30, "#FFF7DD", tostring(toNumber(data.point, 0)), FONT_TITLE, 1, 0.5)
 
-    local hasTitle = toNumber(data.has_title, 0) == 1
-    local bonusDone = toNumber(data.title_bonus_done, 0) == 1
-    local titleName = tostring(titleCfg.name or DEFAULT_CONFIG.title_reward.name)
-    local extraDesc = string.format("称号奖励：%s，对【%s】额外造成%d%%伤害", titleName, tostring(titleCfg.target or DEFAULT_CONFIG.title_reward.target), toNumber(titleCfg.damage_pct, DEFAULT_CONFIG.title_reward.damage_pct))
-    createText(node, "title_desc", 44, 78, 21, "#FFD76B", extraDesc, FONT_TITLE, 0, 0.5)
+    -- local hasTitle = toNumber(data.has_title, 0) == 1
+    -- local bonusDone = toNumber(data.title_bonus_done, 0) == 1
+    -- local titleName = tostring(titleCfg.name or DEFAULT_CONFIG.title_reward.name)
+    -- local extraDesc = string.format("称号奖励：%s，对【%s】额外造成%d%%伤害", titleName, tostring(titleCfg.target or DEFAULT_CONFIG.title_reward.target), toNumber(titleCfg.damage_pct, DEFAULT_CONFIG.title_reward.damage_pct))
+    -- createText(node, "title_desc", 44, 78, 21, "#FFD76B", extraDesc, FONT_TITLE, 0, 0.5)
 
-    local levelText = string.format("%d级后等级+%d", toNumber(titleCfg.level_need, DEFAULT_CONFIG.title_reward.level_need), toNumber(titleCfg.level_add, DEFAULT_CONFIG.title_reward.level_add))
-    local levelColor = bonusDone and "#6CFF7B" or (hasTitle and "#FFD65A" or "#A0A0A0")
-    local stateText = bonusDone and "已发放" or (hasTitle and "待达到等级发放" or "未获得称号")
-    createText(node, "level_desc", 44, 48, 18, levelColor, levelText .. "，" .. stateText, FONT_TITLE, 0, 0.5)
+    -- local levelText = string.format("%d级后等级+%d", toNumber(titleCfg.level_need, DEFAULT_CONFIG.title_reward.level_need), toNumber(titleCfg.level_add, DEFAULT_CONFIG.title_reward.level_add))
+    -- local levelColor = bonusDone and "#6CFF7B" or (hasTitle and "#FFD65A" or "#A0A0A0")
+    -- local stateText = bonusDone and "已发放" or (hasTitle and "待达到等级发放" or "未获得称号")
+    -- createText(node, "level_desc", 44, 48, 18, levelColor, levelText .. "，" .. stateText, FONT_TITLE, 0, 0.5)
 
-    local fire = toNumber(data.fire, 0)
-    local fireMax = math.max(1, toNumber(data.fire_max, 100))
-    local fireColor = fire >= fireMax and "#FF6B6B" or "#FFCF70"
-    createText(node, "fire_desc", 44, 108, 20, fireColor,
-        string.format("业火值：%d/%d", fire, fireMax), FONT_TITLE, 0, 0.5)
+    -- local fire = toNumber(data.fire, 0)
+    -- local fireMax = math.max(1, toNumber(data.fire_max, 100))
+    -- local fireColor = fire >= fireMax and "#FF6B6B" or "#FFCF70"
+    -- createText(node, "fire_desc", 44, 108, 20, fireColor,
+    --     string.format("业火值：%d/%d", fire, fireMax), FONT_TITLE, 0, 0.5)
 
     if toNumber(data.can_enter_tianfa, 0) == 1 then
         local enterBtn = GUI:Button_Create(node, "enter_tianfa_btn", 602, 68, ENTER_TIANFA_SKIN)
@@ -251,7 +251,7 @@ local function renderSummary(node, npcid)
     end
 
     local tipBtn = GUI:Button_Create(node, "point_tip_btn", 670, 20, TIP_BTN_SKIN)
-    local tipText = "残魂值获取说明\n1. 参与六大陆残魂相关玩法时，可通过击杀指定怪物获得残魂值。\n2. 部分挑战、剧情推进、专属任务完成后，也会额外发放残魂值。\r\n3. 若当前玩法带有兑换、提交或限次结算内容，完成对应目标后同样可能增加残魂值。"
+    local tipText = "残魂值获取说明\n1. 通关天罚猎杀者秘境，获得10点残魂值。\n2. 在天罚猎杀者秘境中死亡，获得10点残魂值。"
     tip_node(tipBtn, tipText)
 end
 

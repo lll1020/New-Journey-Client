@@ -3582,7 +3582,7 @@ function ItemTips.CreateItemPanel(data, itemData)
         local waik = GUI:Frames_Create(
             ListBg,
             "tetete",
-            -left,
+            -left + 9,
             -bottom,
             "res/wy/tips/tx" .. 9 .. "_",
             ".png",
@@ -3591,7 +3591,7 @@ function ItemTips.CreateItemPanel(data, itemData)
             {count = frameCount, speed = 75, loop = -1}
         )
         GUI:setAnchorPoint(waik, 0, 0)
-        GUI:setContentSize(waik, targetWidth, targetHeight)
+        GUI:setContentSize(waik, targetWidth - 18, targetHeight)
         GUI:setOpacity(waik, opacity)
     end
 end
