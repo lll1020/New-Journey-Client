@@ -7915,7 +7915,7 @@ npc[511] = function(p2, p3, Data)
             }
             local nextIdx = claimed + 1
             local nextCfg = rewards[nextIdx]
-            return nextCfg ~= nil and loginDays >= nextIdx
+            return nextCfg ~= nil and (loginDays >= nextIdx or fldt_to_bool(npc.fldt_data and npc.fldt_data["7rqd_can_claim_all"]))
         elseif idx == 2 then
             local tqrbq = fldt_get_state()
             local claimed = tonumber(tqrbq["zxjl"]) or 0
@@ -8127,6 +8127,7 @@ npc[511] = function(p2, p3, Data)
             local totalDays = #sevenRewards
             local todayIdx = claimed + 1
             local canClaimToday = todayIdx <= totalDays and loginDays >= todayIdx and onlineMinutes >= fldt_online_limit
+            local canClaimAll = todayIdx <= totalDays and fldt_to_bool(base["7rqd_can_claim_all"])
             local displayIdx = todayIdx
             if not canClaimToday then
                 displayIdx = math.max(1, math.min(claimed, totalDays))
@@ -8136,12 +8137,20 @@ npc[511] = function(p2, p3, Data)
             local dayLayout = GUI:Layout_Create(Label_node, "seven_day_layout", 150, 0, 620, 200)
             local card = GUI:Node_Create(dayLayout, "seven_card_today", 0, 0)
             local rewardNode = GUI:Node_Create(card, "give_today", 0, 0)
-            ItemNumByTable_img(todayCfg.jl, nil, rewardNode)
+            if canShow then
+                ItemNumByTable_img(todayCfg.jl, nil, rewardNode)
+            end
             GUI:setPosition(rewardNode, 10, 10)
-            if canClaimToday then
-                local claimButton = GUI:Button_Create(card, "Button_today", 240, -10, "res/custom/fulitating/btn_2.png")
+            if canClaimToday or canClaimAll then
+                local skin = "res/custom/fulitating/btn_2.png"
+                local claimButton = GUI:Button_Create(card, "Button_today", 240, -10, skin)
+                -- if canClaimAll then
+                --     GUI:Button_setTitleText(claimButton, "一键领剩余")
+                --     GUI:Button_setTitleFontSize(claimButton, 16)
+                -- end
                 GUI:addOnClickEvent(claimButton, function()
-                    SL:SendLuaNetMsg(101, 511, 1, 1, string.format('{"7rqd":%d}', todayIdx))
+                    local request = canClaimAll and '{"7rqd_all":1}' or string.format('{"7rqd":%d}', todayIdx)
+                    SL:SendLuaNetMsg(101, 511, 1, 1, request)
                 end)
                 NPC_UI_HELPER.redpoint_create(claimButton)
                 NPC_UI_HELPER.tryStartMainlineUpgradeGuide(npc, claimButton, card, 511, 1, {
@@ -8161,8 +8170,11 @@ npc[511] = function(p2, p3, Data)
                 else
                     tipText = "今日暂无可领取奖励"
                 end
-                GUI:Text_Create(Label_node, "seven_state_tip", 200, 63, 18, "#FFA043", tipText)
+                -- GUI:Text_Create(Label_node, "seven_state_tip", 200, 63, 18, "#49ff43", tipText)
             end
+            local recharge = tonumber(base.J_zscz) or 0
+            local chargeTip = string.format("今日累计真充 <font color='#49ff43'>%s/200</font> 元，立领全部<font color='#49ff43'>七天奖励</font>", tostring(recharge))
+            GUI:RichText_Create(Label_node, "seven_charge_tip", 8, 63, chargeTip, 400, 17, "#9fa8ab", 0, nil, nil)
         elseif idx == 2 then
             local Label_list = GUI:ListView_Create(Label_node, "Label_list", 0, 0, 600, 330, 1)
             local tqrbq = fldt_get_state()

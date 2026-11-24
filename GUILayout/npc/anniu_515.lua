@@ -79,7 +79,7 @@ local RAW_ATTR_META = {
     [22] = {label = "暴击伤害", percent = true, scale = 100},
     [25] = {label = "攻击伤害", percent = true, scale = 100},
     [27] = {label = "魔法伤害减少", percent = true, scale = 100},
-    [33] = {label = "死亡爆装概率", percent = true, sign = "-"},
+    [33] = {label = "死亡爆装概率", percent = true, directPercent = true, sign = "-"},
     [36] = {label = "防御加成", percent = true},
     [67] = {label = "神力倍功", percent = true},
     [76] = {label = "PK增伤", percent = true},
