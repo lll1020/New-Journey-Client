@@ -59,6 +59,7 @@ append_huishou_group(cogin.hs.sqhs, 3)
 append_huishou_group(cogin.hs.gwfj, 4)
 append_huishou_group(cogin.hs.ssfj, 5)
 append_huishou_group(cogin.hs.clfj, 6)
+append_huishou_group(cogin.hs.linggen, 8)
 append_huishou_group(cogin.hs.teshuhuihsou, 7)
 
 for itemIdx, cfg in pairs(cogin.hs.kexiaohui or {})  do

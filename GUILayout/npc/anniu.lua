@@ -2302,7 +2302,7 @@ npc[2] = function(p2, p3, msgData)
             [4] = "gwfj",
             [5] = "ssfj",
             [6] = "clfj",
-            [7] = "teshuhuihsou",
+            [7] = "linggen",
         }
         local refresh_bulk_select_state
         local function setRecycleText(widget, color, size, outline)
@@ -2505,6 +2505,9 @@ npc[2] = function(p2, p3, msgData)
                 end
                 return "不返还"
             end
+            if groupType == 8 and countB >= 10000 and countB % 10000 == 0 then
+                return ""
+            end
             local parts = {
             }
             if countA > 0 then
@@ -2618,6 +2621,9 @@ npc[2] = function(p2, p3, msgData)
                     return {
                     }
                 end
+                if category_key == "linggen" then
+                    return source
+                end
                 if category_key == "zzhs" then
                     local merged = {
                     }
@@ -2679,6 +2685,16 @@ npc[2] = function(p2, p3, msgData)
                 return filterRecycleCategoryData(category_key, source)
             end
             local category_data = filterRecycleCategoryData(category_key, normalize_category_data_for_bulk())
+            if category_key == "linggen" then
+                for item_idx in pairs(category_data) do
+                    add_key(item_idx)
+                end
+                local keys = {}
+                for key in pairs(keyMap) do
+                    keys[#keys + 1] = key
+                end
+                return keys, materialGroups
+            end
             for v, group_data in pairs(category_data) do
                 if type(group_data) == "table" then
                     for vv, subgroup_cfg in pairs(group_data) do
@@ -2930,6 +2946,55 @@ npc[2] = function(p2, p3, msgData)
                 return filterRecycleCategoryData(category_key, source)
             end
             local category_data = filterRecycleCategoryData(category_key, normalize_category_data())
+            if category_key == "linggen" then
+                local items = {}
+                for item_idx, item_cfg in sorted_pairs(category_data) do
+                    if type(item_cfg) == "table" then
+                        items[#items + 1] = {idx = item_idx, cfg = item_cfg}
+                    end
+                end
+                local visible_width = 414
+                local visible_height = 228
+                local cols = 2
+                local cell_width = 198
+                local cell_height = 52
+                local rows = math.ceil(#items / cols)
+                local inner_height = math.max(visible_height - 12, rows * cell_height)
+                local scroll = GUI:ScrollView_Create(jm_node, "linggen_scroll", 135, 112, visible_width, visible_height, 1)
+                GUI:ScrollView_setInnerContainerSize(scroll, visible_width, inner_height)
+                GUI:setTouchEnabled(scroll, true)
+                GUI:ScrollView_setBounceEnabled(scroll, true)
+                local list = GUI:Layout_Create(scroll, "linggen_list", 0, 0, visible_width, inner_height, false)
+                for index, entry in ipairs(items) do
+                    local col = (index - 1) % cols
+                    local row = math.floor((index - 1) / cols)
+                    local x = col * (cell_width + 10)
+                    local y = inner_height - (row + 1) * cell_height
+                    local card = GUI:Image_Create(list, "linggen_item_" .. tostring(entry.idx), x, y, "res/wy/public/new_kuang.png")
+                    GUI:setContentSize(card, cell_width, 46)
+                    local icon_bg = GUI:Image_Create(card, "icon_bg", 8, 7, "res/wy/public/40-40.png")
+                    GUI:setContentSize(icon_bg, 32, 32)
+                    local item_show = GUI:ItemShow_Create(icon_bg, "item", 16, 16, {
+                        index = entry.idx,
+                        look = true,
+                        bgVisible = false,
+                    })
+                    GUI:setAnchorPoint(item_show, 0.5, 0.5)
+                    local item_name = GUI:Text_Create(card, "item_name", 48, 23, 17, getRecycleItemNameColor(entry.idx), entry.cfg[3] or tostring(entry.idx))
+                    GUI:setAnchorPoint(item_name, 0, 0.5)
+                    setRecycleText(item_name, getRecycleItemNameColor(entry.idx), 17, "#110b05")
+                    local reward_text = GUI:Text_Create(card, "reward", 48, 8, 14, "#F3E8CE", formatRecycleReward(entry.cfg))
+                    GUI:setAnchorPoint(reward_text, 0, 0.5)
+                    setRecycleText(reward_text, "#F3E8CE", 14, "#110b05")
+                    local checkbox = GUI:CheckBox_Create(card, "CheckBox", 160, 10, "res/wy/public/xz0.png", "res/wy/public/xz1.png")
+                    GUI:CheckBox_setSelected(checkbox, shuju.xz[tostring(entry.idx)] == 1)
+                    GUI:CheckBox_addOnEvent(checkbox, function(self)
+                        syncSelection(tostring(entry.idx), GUI:CheckBox_isSelected(self))
+                        refresh_bulk_select_state()
+                    end)
+                end
+                return
+            end
             local flat_subgroups = {
             }
             for v, group_data in sorted_pairs(category_data) do
@@ -3343,7 +3408,7 @@ npc[2] = function(p2, p3, msgData)
         local l_list = GUI:ListView_Create(ty_node, "ListView", 15.0, 15.0, 120.0, 325.0, 1)
         GUI:ListView_setItemsMargin(l_list, 8)
         GUI:ListView_setGravity(l_list, 2)
-        for ii = 1, 6 do
+        for ii = 1, 7 do
             GUI:Image_Create(l_list, "fgx" .. ii, 0, 0, "res/wy/public/huishou/hsan_fgx.png")
             npc.hs_btn["s_" .. ii] = GUI:Button_Create(l_list, "san" .. ii, 0, 0, "res/wy/public/huishou/hsan_nsan_" .. ii .. ".png")
             GUI:addOnClickEvent(npc.hs_btn["s_" .. ii], function()
