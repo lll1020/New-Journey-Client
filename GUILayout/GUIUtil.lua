@@ -720,6 +720,10 @@ function checkItemNum(t, multiple)
     end
     return true
 end
+function isTestServer()
+    SL:release_print("SERVER_NAME", SL:GetMetaValue("SERVER_NAME") or "")
+    return (tostring(SL:GetMetaValue("SERVER_NAME") or "") == "测试区" or tostring(SL:GetMetaValue("SERVER_NAME") or "") == "工具测试服3区")
+end
 
 
 -- 深拷贝函数

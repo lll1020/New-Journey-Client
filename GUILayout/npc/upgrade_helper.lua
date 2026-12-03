@@ -4,6 +4,9 @@ local AUTO_REFRESH_TIMER_KEY = "__UPGRADE_BTN_AUTO_REFRESH_TIMER__"
 local EQUIP_REFRESH_LISTENER_KEY = "__UPGRADE_BTN_EQUIP_REFRESH_LISTENER__"
 local SERVER_VALUE_REFRESH_LISTENER_KEY = "__UPGRADE_BTN_SERVER_VALUE_REFRESH_LISTENER__"
 local OPEN_BTN_STATE_KEY = "__UPGRADE_OPEN_BTN_STATE__"
+local NPC9996_OPEN_KEY = "__UPGRADE_BTN_HIDDEN_BY_NPC9996__"
+local NPC9996_EVENT_KEY = "upgrade_helper_npc9996_visibility"
+local NPC9996_ALLOWED_UPGRADE_IDS = {[6] = true, [7] = true, [13] = true}
 local TalentTreeData = SL:Require("GUILayout/Data/talent_tree_data", true) or {}
 local function _to_num(v, defaultValue)
     local n = tonumber(v)
@@ -771,22 +774,38 @@ local function _get_open_btn_state()
     end
     return state
 end
+local function _remove_all_upgrade_buttons(btnState)
+    for _, cfg in ipairs(OPEN_BTN_LIST) do
+        SL:RemoveUpgradeBtn(cfg.id)
+        btnState[cfg.id] = nil
+    end
+end
+function UpgradeHelper.setNpc9996Open(isOpen)
+    rawset(_G, NPC9996_OPEN_KEY, isOpen == true)
+    UpgradeHelper.registerOpenNpcButtons()
+end
 function UpgradeHelper.registerOpenNpcButtons()
     local btnState = _get_open_btn_state()
+    local npc9996Locked = rawget(_G, NPC9996_OPEN_KEY) == true
     for _, cfg in ipairs(OPEN_BTN_LIST) do
-        local hasButton = btnState[cfg.id] == true
-        local canAdd = _can_add_button(cfg)
-        -- 当前条件不满足时直接移除；满足时再补挂，避免每次刷新都先删后加。
-        if not canAdd then
-            if hasButton then
-                SL:RemoveUpgradeBtn(cfg.id)
-                btnState[cfg.id] = nil
+        if not npc9996Locked or NPC9996_ALLOWED_UPGRADE_IDS[cfg.id] then
+            local hasButton = btnState[cfg.id] == true
+            local canAdd = _can_add_button(cfg)
+            -- 当前条件不满足时直接移除；满足时再补挂，避免每次刷新都先删后加。
+            if not canAdd then
+                if hasButton then
+                    SL:RemoveUpgradeBtn(cfg.id)
+                    btnState[cfg.id] = nil
+                end
+            elseif not hasButton then
+                SL:AddUpgradeBtn(cfg.id, cfg.label, function()
+                    SL:SendLuaNetMsg(105, cfg.npcid, cfg.npcid, 0, "")
+                end)
+                btnState[cfg.id] = true
             end
-        elseif not hasButton then
-            SL:AddUpgradeBtn(cfg.id, cfg.label, function()
-                SL:SendLuaNetMsg(105, cfg.npcid, cfg.npcid, 0, "")
-            end)
-            btnState[cfg.id] = true
+        else
+            SL:RemoveUpgradeBtn(cfg.id)
+            btnState[cfg.id] = nil
         end
     end
 end
@@ -801,6 +820,21 @@ function UpgradeHelper.startAutoRefresh(intervalSec)
         UpgradeHelper.registerOpenNpcButtons()
     end, interval)
     rawset(_G, AUTO_REFRESH_TIMER_KEY, timer)
+
+    if not rawget(_G, NPC9996_EVENT_KEY) then
+        local clickNpcEvent = ssrEventCfg and ssrEventCfg.GoClickNpc or "GoClickNpc"
+        SL:RegisterLUAEvent(clickNpcEvent, NPC9996_EVENT_KEY, function(data)
+            local npcid = type(data) == "table" and (data.npcid or data.id) or data
+            if tonumber(npcid) == 9996 then
+                UpgradeHelper.setNpc9996Open(true)
+            end
+        end)
+        local loginEvent = ssrEventCfg and ssrEventCfg.onPlayerPropertyInited or "onPlayerPropertyInited"
+        SL:RegisterLUAEvent(loginEvent, NPC9996_EVENT_KEY .. "_login", function()
+            UpgradeHelper.setNpc9996Open(false)
+        end)
+        rawset(_G, NPC9996_EVENT_KEY, true)
+    end
 
     -- 灵根核心升级、点亮节点和退点都会更新 T74，状态变化后立即重算入口。
     if not rawget(_G, SERVER_VALUE_REFRESH_LISTENER_KEY)

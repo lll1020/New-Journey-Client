@@ -1,8 +1,7 @@
 local ui = {}
-
 function ui.init(parent)
 	-- Create PPopUI
-	local PPopUI = GUI:Layout_Create(parent, "PPopUI", 0.00, 0.00, 171.00, 186.00, false)
+	local PPopUI = GUI:Layout_Create(parent, "PPopUI", (type(isTestServer) == "function" and isTestServer()) and -470.00 or 0.00, (type(isTestServer) == "function" and isTestServer()) and 250.00 or 0.00, 171.00, 186.00, false)
 	GUI:setChineseName(PPopUI, "快捷使用组合")
 	GUI:setTouchEnabled(PPopUI, true)
 	GUI:setTag(PPopUI, -1)
@@ -58,7 +57,6 @@ function ui.init(parent)
 	GUI:Button_setTitleColor(BtnUse, "#f8e6c6")
 	GUI:Button_setTitleFontSize(BtnUse, 16)
 	GUI:Button_titleEnableOutline(BtnUse, "#000000", 1)
-	GUI:Win_SetParam(BtnUse, {grey = 1}, "Button")
 	GUI:setChineseName(BtnUse, "快捷使用_使用_按钮")
 	GUI:setAnchorPoint(BtnUse, 0.50, 0.50)
 	GUI:setTouchEnabled(BtnUse, true)
@@ -71,10 +69,8 @@ function ui.init(parent)
 	GUI:Button_setTitleColor(BtnClose, "#ffffff")
 	GUI:Button_setTitleFontSize(BtnClose, 10)
 	GUI:Button_titleEnableOutline(BtnClose, "#000000", 1)
-	GUI:Win_SetParam(BtnClose, {grey = 1}, "Button")
 	GUI:setChineseName(BtnClose, "快捷使用_关闭_按钮")
 	GUI:setTouchEnabled(BtnClose, true)
 	GUI:setTag(BtnClose, -1)
 end
-
 return ui

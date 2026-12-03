@@ -277,7 +277,8 @@ npc.iconpx = {
         {3, "福利大厅",511,2}, {17, "游戏攻略",512,3},{4, "活动大厅",507,4},{14, "首充礼包",501,5},{21, "马上发财",31,31}
     },
     {
-        {19, "在线充值", 502,11}, {5, "交易行",510,12},{2, "解绑特权",504,13},{10, "免费赞助",516,16},{22, "灵兽",64,64},
+        -- {19, "在线充值", 502,11}, {5, "交易行",510,12},{2, "解绑特权",504,13},{10, "免费赞助",516,16},{22, "灵兽",64,64},
+        {19, "在线充值", 502,11},{9, "客服", 503,15},{2, "解绑特权",504,13},{10, "免费赞助",516,16},{22, "灵兽",64,64},
     }
 }
 npc.LeftTop = GUI:Attach_LeftTop()
@@ -2156,6 +2157,14 @@ npc[1] = function(p2, p3, msgData)
             else
                 renderContinent5Button()
             end
+            if type(isTestServer) == "function" and isTestServer() then
+                local yjsq = GUI:Button_Create(npc.RightBottom,"yjsq",npc.zjkmw_opt[2][1] - 730,npc.zjkmw_opt[2][2] - 320, "res/public/1900000673.png")
+                GUI:Button_setTitleText(yjsq, "一键拾取")
+                GUI:addOnClickEvent(yjsq, function()
+                    SL:SendLuaNetMsg(101, 19, 1, 0, "")
+                end)
+            end
+            
 
 
             GUI:addOnClickEvent(guaji[1], function()
@@ -6879,6 +6888,40 @@ npc[502] = function(p2, p3, Data)
         UI_updata(npc.node)
     end
 end
+npc[503] = function(p2, p3, Data)
+    local parent = GUI:GetWindow(nil, "npc_customer_service")
+    if parent then
+        GUI:removeAllChildren(parent)
+        GUI:setPosition(parent, cogin.w / 2, cogin.h / 2)
+    else
+        parent = GUI:Win_Create("npc_customer_service", cogin.w / 2, cogin.h / 2, 0, 0, false, false, true, true, true, 0, 1)
+    end
+
+    local mask = GUI:Image_Create(parent, "mask", 0, 0, "res/public/1900000651_1.png")
+    GUI:setAnchorPoint(mask, 0.5, 0.5)
+    GUI:setContentSize(mask, cogin.w + 100, cogin.h + 100)
+    GUI:setTouchEnabled(mask, true)
+    GUI:addOnClickEvent(mask, function()
+        GUI:Win_Close(parent)
+    end)
+
+    local bg = GUI:Image_Create(parent, "background", 0, 0, "res/wy/public/anniu_999_bj.png")
+    GUI:setAnchorPoint(bg, 0.5, 0.5)
+    GUI:setTouchEnabled(bg, true)
+    GUI:setContentSize(bg, 240, 310)
+    local bgSize = GUI:getContentSize(bg)
+    local qr = GUI:Image_Create(bg, "qr_code", bgSize.width / 2, bgSize.height / 2, "res/wy/public/kf_2wm.png")
+    GUI:setAnchorPoint(qr, 0.5, 0.5)
+    local qrSize = GUI:getContentSize(qr)
+    local scale = math.min((bgSize.width - 20) / qrSize.width, (bgSize.height - 20) / qrSize.height)
+    GUI:setScale(qr, scale)
+
+    local close = GUI:Button_Create(bg, "close", bgSize.width - 35 + 27, bgSize.height - 30 - 20, "res/wy/public/20.png")
+    GUI:addOnClickEvent(close, function()
+        GUI:Win_Close(parent)
+    end)
+end
+
 npc[999] = function(p2, p3, Data)
     local parent = GUI:GetWindow(nil, "npc_czxz")
     if parent then
@@ -10098,7 +10141,12 @@ npc[520] = function(p2, p3, Data)
         local win = ensureWindow("carnivalWelfare", 520, {
             titleText = "狂欢福利",
             background = {
-                skin = "res/wy/public/tongyong_0.png",
+                skin = "res/wy/public/khfl520/panel_char.png",
+            },
+            closeButton = {
+                x = 740 + 40,
+                y = 460 - 50,
+                skin = "res/wy/public/close_red_big.png",
             },
         })
         bg = win.node
@@ -10113,23 +10161,24 @@ npc[520] = function(p2, p3, Data)
             end
             return text
         end
+        GUI:Image_Create(bg, "char_cut_warm_full", -50, -50, "res/wy/public/khfl520/char_cut_warm_full.png")
 
-        -- npc.khfl520_title = label(bg, "khfl520_title", 432, 480, 36, "#FFF04A", "狂欢福利", "fonts/503.ttf")
+        npc.khfl520_title = label(bg, "khfl520_title", 432, 480 + 30, 120, "#FFF04A", "狂欢福利", "fonts/502.ttf")
+        GUI:Text_enableOutline(npc.khfl520_title, "#190B05", 4)
         -- GUI:Text_enableOutline(npc.khfl520_title, "#1A0D04", 2)
         -- npc.khfl520_slogan = label(bg, "khfl520_slogan", 432, 445, 17, "#FFF1C3", "福利狂欢送送送！累充奖励拿不停！")
-        npc.khfl520_charge = label(bg, "khfl520_charge", 190 - 80, 414 + 30, 17, "#FFFFFF", "")
-        npc.khfl520_open = label(bg, "khfl520_open", 650 - 80, 414 + 30, 16, "#FF7777", "")
+        npc.khfl520_charge = label(bg, "khfl520_charge", 390 - 70, 460 - 25, 20, "#E9D6A8", "")
+        npc.khfl520_open = label(bg, "khfl520_open", 690 - 80, 460 - 25, 18, "#8FE38A", "")
        
-        npc.khfl520_list = GUI:ListView_Create(bg, "khfl520_list", 48, 10, 680, 300 + 80, 1, false)
+        npc.khfl520_list = GUI:ListView_Create(bg, "khfl520_list", 232, 112 - 40 - 15, 500, 300 + 15, 1, false)
         GUI:ListView_setGravity(npc.khfl520_list, 2)
         GUI:ListView_setItemsMargin(npc.khfl520_list, 5)
-        npc.khfl520_head_need = label(bg, "khfl520_head_need", 140, 420, 30, "#FFF04A", "累计充值", "fonts/502.ttf")
-        npc.khfl520_head_reward = label(bg, "khfl520_head_reward", 390 - 42, 420, 30, "#FFF04A", "奖励预览", "fonts/502.ttf")
-        npc.khfl520_head_state = label(bg, "khfl520_head_state", 590 + 27, 420, 30, "#FFF04A", "领取状态", "fonts/502.ttf")
-        GUI:Text_enableOutline(npc.khfl520_head_need, "#1A0D04", 2)
-        GUI:Text_enableOutline(npc.khfl520_head_reward, "#1A0D04", 2)
-        GUI:Text_enableOutline(npc.khfl520_head_state, "#1A0D04", 2)
+        GUI:Image_Create(bg, "panel_v2_raw", -30 + 280, 50, "res/wy/public/khfl520/panel_v2_raw.png")
+        npc.khfl520_head_need = label(bg, "khfl520_head_need", 307 + 30, 432 - 40, 22, "#F0D9A0", "累计充值", "fonts/502.ttf")
+        npc.khfl520_head_reward = label(bg, "khfl520_head_reward", 448 + 30, 432 - 40, 22, "#F0D9A0", "奖励预览", "fonts/502.ttf")
+        npc.khfl520_head_state = label(bg, "khfl520_head_state", 613 + 30, 432 - 40, 22, "#F0D9A0", "领取状态", "fonts/502.ttf")
     
+
         -- local close = GUI:Button_Create(bg, "khfl520_close", 820, 35, "res/wy/public/close_red_big.png")
         -- GUI:addOnClickEvent(close, function()
         --     NPC_UI_HELPER.closeWindow(windowCache.carnivalWelfare)
@@ -10154,7 +10203,7 @@ npc[520] = function(p2, p3, Data)
     updateLabel(
         npc.khfl520_open,
         tonumber(payload.open or 0) == 1 and "活动已开启" or "第一次合区后开启",
-        tonumber(payload.open or 0) == 1 and "#8FFF8F" or "#FF7777"
+        tonumber(payload.open or 0) == 1 and "#8FE38A" or "#FF8A8A"
     )
 
     local list = npc.khfl520_list
@@ -10172,15 +10221,30 @@ npc[520] = function(p2, p3, Data)
     for i, row in ipairs(payload.rows or {}) do
         if tonumber(row.visible or 0) == 1 then
             local claimed = tonumber(row.claimed or 0) == 1
-            local cell = GUI:Layout_Create(-1, "khfl520_row_" .. i, 0, 0, 670, 88, false)
-            GUI:Layout_setBackGroundColorType(cell, 1)
-            GUI:Layout_setBackGroundColor(cell, i % 2 == 0 and "#27313A" or "#17212A")
-            GUI:Layout_setBackGroundColorOpacity(cell, 185)
+            local cell = GUI:Layout_Create(-1, "khfl520_row_" .. i, 0, 0, 442, 88, false)
+            local rowbg = GUI:Image_Create(cell, "khfl520_rowbg_" .. i, 0, 0, "res/wy/public/khfl520/row.png")
+            GUI:setAnchorPoint(rowbg, 0, 0)
+            GUI:setContentSize(rowbg, 460, 88)
             GUI:ListView_pushBackCustomItem(list, cell)
-            local text = GUI:Text_Create(cell, "need_" .. i, 82, 44, 40, claimed and "#8FFF8F" or "#FFFFFF", tostring(row.need or 0) .. "元")
+            local text = GUI:Text_Create(cell, "need_" .. i, 55, 58, 24, claimed and "#2E6B2A" or "#4A2A10", tostring(row.need or 0) .. "元")
             GUI:setAnchorPoint(text, 0.5, 0.5)
             GUI:Text_enableOutline(text, "#190B05", 1)
             GUI:Text_setFontName(text, "fonts/502.ttf")
+            local needValue = tonumber(row.need or 0) or 0
+            if needValue > 0 then
+                local chargeValue = tonumber(payload.charge or 0) or 0
+                
+                local ratio = math.min(1, chargeValue / needValue)
+                local fillW = math.max(0, math.floor(105 * ratio))
+                if fillW > 4 then
+                    local fill = GUI:Layout_Create(cell, "khfl520_barfill_" .. i, 15, 19, fillW, 10, false)
+                    GUI:Layout_setBackGroundColorType(fill, 1)
+                    GUI:Layout_setBackGroundColor(fill, claimed and "#4E9E2E" or "#63B33F")
+                    GUI:Layout_setBackGroundColorOpacity(fill, 255)
+                end
+                local track = GUI:Image_Create(cell, "khfl520_bar_" .. i, 12, 16, "res/wy/public/khfl520/bar_track.png")
+                GUI:setAnchorPoint(track, 0, 0)
+            end
             local rewards = row.rewards or {}
             if #rewards <= 0 then
                 local localCfg = teshudata and teshudata["npc_520"]
@@ -10194,7 +10258,7 @@ npc[520] = function(p2, p3, Data)
                 end
             end
             local rewardCount = math.min(#rewards, 3)
-            local rewardStartX = 292 - math.max(rewardCount - 1, 0) * 42
+            local rewardStartX = 196 + 35 - math.max(rewardCount - 1, 0) * 31
             for rewardIndex = 1, 3 do
                 local reward = rewards[rewardIndex]
                 if reward and tostring(reward.name or "") ~= "" then
@@ -10202,8 +10266,8 @@ npc[520] = function(p2, p3, Data)
                     local displayName = rewardDisplayNames[rewardName] or rewardName
                     local itemIndex = SL:GetMetaValue("ITEM_INDEX_BY_NAME", displayName)
                     if tonumber(itemIndex or 0) and tonumber(itemIndex or 0) > 0 then
-                        local itemX = rewardStartX + (rewardIndex - 1) * 84
-                        local frame = GUI:Image_Create(cell, "reward_frame_" .. i .. "_" .. rewardIndex, itemX, 44, "res/wy/public/58_58_kuang.png")
+                        local itemX = rewardStartX + (rewardIndex - 1) * 62
+                        local frame = GUI:Image_Create(cell, "reward_frame_" .. i .. "_" .. rewardIndex, itemX, 44, "res/wy/public/khfl520/slot.png")
                         GUI:setAnchorPoint(frame, 0.5, 0.5)
                         local frameSize = GUI:getContentSize(frame)
                         local item = GUI:ItemShow_Create(frame, "reward_item_" .. i .. "_" .. rewardIndex, frameSize.width / 2, frameSize.height / 2, {
@@ -10218,11 +10282,12 @@ npc[520] = function(p2, p3, Data)
                 end
             end
             if claimed then
-                local claimedIcon = GUI:Image_Create(cell, "claimed_" .. i, 486, 44, "res/wy/public/7_2.png")
+                local claimedIcon = GUI:Image_Create(cell, "claimed_" .. i, 296 + 30, 44, "res/wy/public/khfl520/claimed.png")
                 GUI:setAnchorPoint(claimedIcon, 0, 0.5)
             else
-                local button = GUI:Button_Create(cell, "claim_" .. i, 486, 44, "res/wy/public/an_ljqw_x.png")
+                local button = GUI:Button_Create(cell, "claim_" .. i, 296 + 30, 44, "res/wy/public/khfl520/btn.png")
                 GUI:setAnchorPoint(button, 0, 0.5)
+                GUI:setContentSize(button, 130, 40)
                 GUI:addOnClickEvent(button, function()
                     SL:SendLuaNetMsg(101, 520, 1, i, "")
                 end)
@@ -10231,6 +10296,9 @@ npc[520] = function(p2, p3, Data)
     end
 end
 createKhflActivityButton = function()
+    if type(isTestServer) == "function" and isTestServer() then
+        return
+    end
     local panel = MainAssist and MainAssist._ui and MainAssist._ui["Panel_hide"]
     if not panel or tolua.isnull(panel) then
         return
@@ -10239,7 +10307,7 @@ createKhflActivityButton = function()
         return
     end
     npc.khfl_activity_button = createShortcutButton(panel, KHFL_ACTIVITY_CFG, 1, "khfl_activity", {
-        x = 110,
+        x = 30,
         y = 40,
         cacheMap = {},
     })

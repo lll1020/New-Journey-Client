@@ -1,4 +1,4 @@
-huishou = {
+﻿huishou = {
     -- Legacy nested structure for npc[2]/GUIUtil; keep mapped flat keys too.
     ["zzhs"] = {
         [1] = {

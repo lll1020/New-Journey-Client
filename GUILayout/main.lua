@@ -1,4 +1,4 @@
--- npc加载
+﻿-- npc加载
 -- npclib 渲染地址
 
 Npclib = setmetatable({}, {
@@ -104,6 +104,13 @@ SL:RegisterLuaNetMsg(107, function(msgID, showId, animSeq, p3, msgData)
     _playTreasureBasinForbiddenAnim(showId)
 end)
 SL:RegisterLuaNetMsg(100, function(msgID, p1, p2, p3, msgData)
+    if tonumber(p1) == 9996 and msgData == "upgrade_lock" and (type(isTestServer) == "function" and isTestServer()) then
+        local UpgradeHelper = SL:Require("GUILayout/npc/upgrade_helper", true)
+        if UpgradeHelper and type(UpgradeHelper.setNpc9996Open) == "function" then
+            UpgradeHelper.setNpc9996Open(true)
+        end
+        return
+    end
     if cf_teshunpc[p1] then
         Npclib[cf_teshunpc[p1]].main(p1, p2, p3, msgData)
     elseif p1 > 200 and p1 < 500 then
