@@ -6,7 +6,7 @@ local SERVER_VALUE_REFRESH_LISTENER_KEY = "__UPGRADE_BTN_SERVER_VALUE_REFRESH_LI
 local OPEN_BTN_STATE_KEY = "__UPGRADE_OPEN_BTN_STATE__"
 local NPC9996_OPEN_KEY = "__UPGRADE_BTN_HIDDEN_BY_NPC9996__"
 local NPC9996_EVENT_KEY = "upgrade_helper_npc9996_visibility"
-local NPC9996_ALLOWED_UPGRADE_IDS = {[6] = true, [7] = true, [13] = true}
+local NPC9996_ALLOWED_UPGRADE_IDS = {[6] = true, [7] = true, [13] = true, [25] = true}
 local TalentTreeData = SL:Require("GUILayout/Data/talent_tree_data", true) or {}
 local function _to_num(v, defaultValue)
     local n = tonumber(v)
@@ -731,7 +731,11 @@ local function _check_precondition(cfg)
     if type(cfg) ~= "table" then
         return false
     end
-    if _upgrade_to_num(cfg.continent, 0) == 3 then
+    local npc9996TestMode = rawget(_G, NPC9996_OPEN_KEY) == true
+        and NPC9996_ALLOWED_UPGRADE_IDS[cfg.id] == true
+    if npc9996TestMode then
+        -- Allowed 9996 test shortcuts bypass continent unlock checks.
+    elseif _upgrade_to_num(cfg.continent, 0) == 3 then
         local entryMode = tostring(cfg.entryMode or "half")
         if entryMode == "full" then
             if not _upgrade_has_third_continent_full_entry() then
