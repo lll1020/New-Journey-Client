@@ -274,6 +274,7 @@ local function getMiniMapTexture(minMapId)
     if not minMapId or minMapId == "" then
         return nil
     end
+    SL:DownloadMiniMapRes(minMapId, nil)
     local candidates = {
         string.format("scene/uiminimap/%s.png", minMapId),
     }

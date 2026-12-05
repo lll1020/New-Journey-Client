@@ -123,7 +123,7 @@ local MAINLINE_CURRENT_TASK_REWARD_CONFIG = {
     [14] = {{"绑定金币", 100000}, {"一重转生石", 10}},
     [17] = {{"仙法卷轴",3}},
     [19] = {{"野火燎原[称号]", 1},{"千年玄铁",10}},
-    [20] = {},
+    [20] = {{"绑定金币", 100000}},
     [21] = {
         {"绑定金币", 100000},
         {"千年玄铁", 10},
@@ -2075,7 +2075,7 @@ function MainAssistXylHelper.bind(MainAssist)
         GUI:setAnchorPoint(nameText, 0, 0.5)
         GUI:Text_enableOutline(nameText, "#110b05", 2)
 
-        local rewardTitle = GUI:Text_Create(panel, "reward", 0 + 51 + 4 + 50, 30 + 56, 21, "#FFD45A", "---[任务奖励]---")
+        local rewardTitle = GUI:Text_Create(panel, "reward", 0 + 51 + 4 + 50, 30 + 51, 21, "#FFD45A", "---[任务奖励]---")
         GUI:setAnchorPoint(rewardTitle, 0.5, 0.5)
         GUI:Text_setFontName(rewardTitle, "fonts/502.ttf")
         GUI:Text_enableOutline(rewardTitle, "#100808", 3)
@@ -2245,18 +2245,18 @@ function MainAssistXylHelper.bind(MainAssist)
                     GUI:setContentSize(MainAssist.ListView_mission, 200, 145)
                     GUI:setPosition(MainAssist.ListView_mission, 101, 114)
                 end
-                -- if _get_current_mainline_rwid() == 23 then
-                --     local quickClaimText = GUI:Text_Create(rewardNode, "quick_claim_text", 142 - 40, 42 - 15, 20, "#00FF00", "快速\n获得")
-                --     GUI:setAnchorPoint(quickClaimText, 0, 0.5)
-                --     GUI:Text_setFontName(quickClaimText, "fonts/502.ttf")
-                --     GUI:Text_enableOutline(quickClaimText, "#000000", 2)
-                --     GUI:Text_enableUnderline(quickClaimText)
-                --     GUI:setLocalZOrder(quickClaimText, 1002)
-                --     GUI:setTouchEnabled(quickClaimText, true)
-                --     GUI:addOnClickEvent(quickClaimText, function()
-                --         SL:SendLuaNetMsg(100, 106, 10, 0, "")
-                --     end)
-                -- end
+                if _get_current_mainline_rwid() == 20 then
+                    local quickClaimText = GUI:Text_Create(rewardNode, "quick_claim_text", 142 - 40, 42 - 15, 20, "#00FF00", "快速\n获取")
+                    GUI:setAnchorPoint(quickClaimText, 0, 0.5)
+                    GUI:Text_setFontName(quickClaimText, "fonts/502.ttf")
+                    GUI:Text_enableOutline(quickClaimText, "#000000", 2)
+                    GUI:Text_enableUnderline(quickClaimText)
+                    GUI:setLocalZOrder(quickClaimText, 1002)
+                    GUI:setTouchEnabled(quickClaimText, true)
+                    GUI:addOnClickEvent(quickClaimText, function()
+                        SL:SendLuaNetMsg(101, 501, 0, 0, "")
+                    end)
+                end
                 return
             end
             if MainAssist._xylCurrentWidget and MainAssist._xylCurrentWidget.panel then

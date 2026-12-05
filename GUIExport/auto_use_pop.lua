@@ -1,7 +1,7 @@
 local ui = {}
 function ui.init(parent)
 	-- Create PPopUI
-	local PPopUI = GUI:Layout_Create(parent, "PPopUI", (type(isTestServer) == "function" and isTestServer()) and -470.00 or 0.00, (type(isTestServer) == "function" and isTestServer()) and 250.00 or 0.00, 171.00, 186.00, false)
+	local PPopUI = GUI:Layout_Create(parent, "PPopUI", (type(isTestServer) == "function" and isTestServer()) and -470.00 - 60 or 0.00, (type(isTestServer) == "function" and isTestServer()) and 250.00 + 40 or 0.00, 171.00, 186.00, false)
 	GUI:setChineseName(PPopUI, "快捷使用组合")
 	GUI:setTouchEnabled(PPopUI, true)
 	GUI:setTag(PPopUI, -1)
