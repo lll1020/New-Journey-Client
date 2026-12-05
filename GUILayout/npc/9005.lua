@@ -42,8 +42,8 @@ end
 -- 一、测试返利
 local function showRebate(body)
     pic(body, "banner", BODY_W / 2, BODY_H - 168, RES .. "p1.png", 0.5, 0.5)
-    text(body, "rule", BODY_W / 2, BODY_H - 74, 24, INK, "测试期间充值，正式区额外返利 30%！", true)
-    text(body, "exclusion", BODY_W / 2, BODY_H - 48, 24, MUTED, "首充礼包、超级特权不计入返利。", true)
+    text(body, "rule", BODY_W / 2, BODY_H - 74 + 20, 24, INK, "测试期间充值，正式区额外返利 20%！", true)
+    text(body, "exclusion", BODY_W / 2, BODY_H - 48 + 20, 24, MUTED, "首充礼包、超级特权不计入返利。", true)
 end
 
 -- 二、发现 BUG
