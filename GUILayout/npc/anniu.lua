@@ -6578,28 +6578,34 @@ npc[501] = function(p2, p3, Data)
         GUI:setAnchorPoint(show_eff, 0.5, 0.5)
         GUI:setContentSize(show_eff, 170, 50)
         GUI:Effect_Create(node, "reward_item_eff", 150 - 21, 30 + 10, 4, 1312, 0, 1, 3, 1)
-
-        local btnSkin = "res/custom/top/shochong/btn_2.png"
-        local mainBtn = GUI:Button_Create(node, "main_btn", 550, 80, btnSkin)
-        GUI:setAnchorPoint(mainBtn, 0.5, 0.5)
-        if tonumber(T_data.ok or 0) == 1 and tonumber(T_data.main_claimed or 0) < 1 then
-            GUI:Button_loadTextureNormal(mainBtn, "res/wy/public/npc_19_tip_jl.png")
-            -- GUI:Button_setTitleText(mainBtn, "领取奖励")
-            -- GUI:Button_setTitleColor(mainBtn, "#FFF6D8")
-            -- GUI:Button_setTitleFontSize(mainBtn, 20)
-            -- GUI:Button_titleEnableOutline(mainBtn, "#5A1D0C", 2)
-        end
-        GUI:addOnClickEvent(mainBtn, function()
-            if tonumber(T_data.ok or 0) ~= 1 then
+        if tonumber(T_data.main_claimed or 0) >= 1 then
+            local xyl_wc = GUI:Image_Create(node, "xyl_wc", 550, 80, "res/wy/public/xyl_wc.png")
+            GUI:setAnchorPoint(xyl_wc, 0.5, 0.5)
+        else
+            local btnSkin = "res/custom/top/shochong/btn_2.png"
+            local mainBtn = GUI:Button_Create(node, "main_btn", 550, 80, btnSkin)
+            GUI:setAnchorPoint(mainBtn, 0.5, 0.5)
+            if tonumber(T_data.ok or 0) == 1 and tonumber(T_data.main_claimed or 0) < 1 then
+                GUI:Button_loadTextureNormal(mainBtn, "res/wy/public/npc_19_tip_jl.png")
+                -- GUI:Button_setTitleText(mainBtn, "领取奖励")
+                -- GUI:Button_setTitleColor(mainBtn, "#FFF6D8")
+                -- GUI:Button_setTitleFontSize(mainBtn, 20)
+                -- GUI:Button_titleEnableOutline(mainBtn, "#5A1D0C", 2)
+            end
+            GUI:addOnClickEvent(mainBtn, function()
+                if tonumber(T_data.ok or 0) ~= 1 then
+                    SL:SendLuaNetMsg(101, 501, 1, 0, "")
+                    return
+                end
+                if tonumber(T_data.main_claimed or 0) >= 1 then
+                    SL:ShowSystemTips("<font color='#FFCC66'>首充主礼包已领取</font>")
+                    return
+                end
                 SL:SendLuaNetMsg(101, 501, 1, 0, "")
-                return
-            end
-            if tonumber(T_data.main_claimed or 0) >= 1 then
-                SL:ShowSystemTips("<font color='#FFCC66'>首充主礼包已领取</font>")
-                return
-            end
-            SL:SendLuaNetMsg(101, 501, 1, 0, "")
-        end)
+            end)
+        end
+
+        
     end
     local function render_welfare_area(node, payload, T_data, UI_updata)
         local welfare = get_welfare()
@@ -6968,6 +6974,7 @@ npc[999] = function(p2, p3, Data)
                 SL:RequestPay(i, p3, p2, 0)
             end
             SL:SendLuaNetMsg(101, 502, i, 1, "")
+            GUI:Win_Close(parent)
         end)
     end
 end
@@ -9000,9 +9007,9 @@ npc[512] = function(p2, p3, Data)
         local dragLayer = GUI:Layout_Create(Label_node, "map_drag_layer", 0, 0, viewW, viewH, true)
         local function clampMapPos(posX, posY, imgW, imgH)
             local minX = math.min(0, viewW - imgW)
-            local minY = math.min(0, viewH - imgH)
-            local maxX = imgW > viewW and 0 or math.floor((viewW - imgW) / 2)
-            local maxY = imgH > viewH and 0 or math.floor((viewH - imgH) / 2)
+            local minY = viewH
+            local maxX = 0
+            local maxY = math.max(viewH, imgH)
             posX = math.max(minX, math.min(maxX, posX or 0))
             posY = math.max(minY, math.min(maxY, posY or 0))
             return posX, posY
@@ -9016,7 +9023,7 @@ npc[512] = function(p2, p3, Data)
             local posX, posY = clampMapPos(cachePos.x, cachePos.y, imgW, imgH)
             npc.strategy_map_pos[mapKey] = {x = posX, y = posY}
             local img = GUI:Image_Create(dragLayer, "map_img", posX, posY, mapInfo.img)
-            GUI:setAnchorPoint(img, 0, 0)
+            GUI:setAnchorPoint(img, 0, 1)
             GUI:setScale(img, scale)
             GUI:setTouchEnabled(dragLayer, true)
             GUI:addOnTouchEvent(dragLayer, function(sender, eventType)
@@ -9730,6 +9737,14 @@ npc[998] = function(p2, p3, Data)
             return
         end
         SL:SendLuaNetMsg(101, 9999, 1, 0, string.format('{"mz":"%s","je":%d}', playerName, amount))
+    end)
+    local transferLogButton = GUI:Button_Create(npc.bg, "transfer_log_print", 724.0, 305.0, "res/public/1900000660.png")
+    GUI:Button_setTitleText(transferLogButton, "查看转区记录")
+    GUI:Button_setTitleColor(transferLogButton, "#28ef01")
+    GUI:Button_setTitleFontSize(transferLogButton, 14)
+    GUI:Button_titleEnableOutline(transferLogButton, "#000000", 1)
+    GUI:addOnClickEvent(transferLogButton, function()
+        SL:SendLuaNetMsg(101, 998, 6, 0, "")
     end)
     local an_huobicha = GUI:Button_Create(npc.bg, "an_huobicha", 293.0, 440.0, "res/public/1900000660.png")
     GUI:Button_setTitleText(an_huobicha, "货币查询")

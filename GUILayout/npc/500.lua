@@ -148,7 +148,7 @@ function npc.main(npcid, p2, p3, msgData)
         GUI:setAnchorPoint(cond, 0, 0)
         local condSize = GUI:getContentSize(cond) or {width = 566, height = 82}
         GUI:setPosition(cond, math.floor((bgSize.width - condSize.width) / 2) + 50, 100)
-        local lockText = GUI:RichText_Create(cond, "lock", condSize.width / 2, 14 + 15, needText, 1000, 20, "#FFFFFF", 1, nil, nil, {
+        local lockText = GUI:RichText_Create(cond, "lock", condSize.width / 2 - 15, 14 + 15, needText, 1000, 20, "#FFFFFF", 1, nil, nil, {
             outlineSize = 2,
             outlineColor = SL:ConvertColorFromHexString("#000000"),
         })
