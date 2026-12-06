@@ -53,6 +53,13 @@ local EXTRA_SOCKET_MIN_DISTANCE = 80
 local function isLookPlayer()
     return npc.isLookPlayer == true
 end
+local function blockCorePreview()
+    if not isLookPlayer() and npc.state and tonumber(npc.state.preview) == 1 then
+        SL:ShowSystemTips("请先修复灵根核心")
+        return true
+    end
+    return false
+end
 local ATTR_NODE_ORIGINAL_SIZE = 80
 local SKILL_NODE_ORIGINAL_SIZE = 68
 local SKILL_NODE_SKIN_BY_ELEMENT = {
@@ -1282,7 +1289,9 @@ local function button(parent, name, x, y, title, callback, width, height, skin)
             GUI:setLocalZOrder(glow, 1)
         end
     end
-    GUI:addOnClickEvent(node, callback)
+    GUI:addOnClickEvent(node, function(...)
+        callback(...)
+    end)
     return node
 end
 
@@ -1662,6 +1671,9 @@ local function resetCostFor(resetType, selectedId)
 end
 
 local function openResetConfirm(resetType)
+    if blockCorePreview() then
+        return
+    end
     closeResetConfirm()
     local selectedId = npc.selectedId
     local costs = resetCostFor(resetType, selectedId)
@@ -1738,17 +1750,6 @@ local function conflictingM1(node)
     end
 end
 
-local function getMainlineRwid()
-    local rwid = tonumber(cogin and cogin.sjtb and cogin.sjtb.rwid) or 0
-    local zxrwid = tonumber(cogin and cogin.sjtb and cogin.sjtb.zxrwid) or 0
-    rwid = math.max(rwid, zxrwid)
-    if Player and type(Player.getServerVar) == "function" then
-        rwid = math.max(rwid, tonumber(Player:getServerVar("U11") or 0) or 0)
-        rwid = math.max(rwid, tonumber(Player:getServerVar("U_zxrw") or 0) or 0)
-    end
-    return rwid
-end
-
 local function isNodeLinkedToActive(node)
     if not node or node.kind == "root" then
         return false
@@ -1817,14 +1818,19 @@ local function hasMainlineTalentChoiceActive()
     return false
 end
 
+local function isTalentIntroActive()
+    return npc._talentIntroActive == true and not isLookPlayer()
+        and n(npc.state and npc.state.preview) ~= 1
+end
+
 local function requestMainlineGuide(marker, guideWidget, guideParent, desc, opts)
     if not (NPC_UI_HELPER and guideWidget and guideParent) then
         return false
     end
     opts = opts or {}
-    local guideKey = string.format("%s_%s_%s", opts.keyPrefix or "mainline_linggen_talent", tostring(opts.rwid or getMainlineRwid()), tostring(marker or 0))
+    local guideKey = "linggen_intro_" .. tostring(marker or 0)
     npc._guide_key = guideKey
-    return NPC_UI_HELPER.requestGuide("mainline", guideKey, {
+    return NPC_UI_HELPER.requestGuide("linggen_intro", guideKey, {
         dir = opts.dir or 3,
         guideWidget = guideWidget,
         guideParent = guideParent,
@@ -1844,6 +1850,22 @@ local function closeTalentChoiceGuide()
     npc.talentChoiceGuideNodeIds = nil
     npc.talentChoiceGuideMarkers = nil
     npc.talentChoiceGuideTip = nil
+end
+
+local function stopTalentIntro()
+    local hadChoice = npc.mainlineTalentChoice ~= nil
+    npc._talentIntroActive = nil
+    npc._talentIntroCoreUpgraded = nil
+    npc.mainlineTalentChoice = nil
+    closeTalentChoiceGuide()
+    if NPC_UI_HELPER then
+        NPC_UI_HELPER.closeGuideByDomain("linggen_intro")
+    end
+    if hadChoice then
+        for _, id in ipairs(MAINLINE_TALENT_CHOICE_IDS) do
+            updateNodeVisual(id)
+        end
+    end
 end
 
 local function guideLine(parent, name, x, y, width, height)
@@ -1964,9 +1986,6 @@ local function showTalentChoiceGuide(candidateIds)
     if #validIds ~= #candidateIds or not valid(npc.treeCanvas) then
         return false
     end
-    if NPC_UI_HELPER then
-        NPC_UI_HELPER.closeGuideByDomain("mainline")
-    end
     closeTalentChoiceGuide()
 
     local layer = GUI:Node_Create(npc.treeCanvas, "talent_choice_guide", 0, 0)
@@ -1994,7 +2013,7 @@ local function showTalentChoiceGuide(candidateIds)
 end
 
 local function tryStartMainlineCoreNodeGuide()
-    if getMainlineRwid() ~= 22 then
+    if not isTalentIntroActive() or n(npc.state.core_level) ~= 0 then
         return false
     end
     local view = npc.nodeViews and npc.nodeViews.root
@@ -2002,14 +2021,12 @@ local function tryStartMainlineCoreNodeGuide()
         return false
     end
     return requestMainlineGuide("core_node", view.button, view.holder, "点击灵根核心", {
-        rwid = 22,
-        keyPrefix = "mainline_linggen_core",
         priority = 320,
     })
 end
 
 local function tryStartMainlineCoreUpgradeGuide()
-    if getMainlineRwid() ~= 22 or not valid(npc.upgradeBox) then
+    if not isTalentIntroActive() or n(npc.state.core_level) ~= 0 or not valid(npc.upgradeBox) then
         return false
     end
     local upgrade = GUI:getChildByName(npc.upgradeBox, "upgrade_core")
@@ -2017,15 +2034,15 @@ local function tryStartMainlineCoreUpgradeGuide()
         return false
     end
     return requestMainlineGuide("core_upgrade", upgrade, npc.upgradeBox, "点击升级核心", {
-        rwid = 22,
-        keyPrefix = "mainline_linggen_core",
         priority = 330,
         dir = 5
     })
 end
 
 local function tryStartMainlineTalentNodeGuide()
-    if getMainlineRwid() ~= 23 then
+    local coreLevel = n(npc.state and npc.state.core_level)
+    if isLookPlayer() or n(npc.state and npc.state.preview) == 1
+        or coreLevel < 0 or coreLevel > 1 or hasMainlineTalentChoiceActive() then
         closeTalentChoiceGuide()
         return false
     end
@@ -2034,13 +2051,17 @@ local function tryStartMainlineTalentNodeGuide()
         npc.mainlineTalentChoice = nil
         closeTalentChoiceGuide()
         if NPC_UI_HELPER then
-            NPC_UI_HELPER.closeGuideByDomain("mainline")
+            NPC_UI_HELPER.closeGuideByDomain("linggen_intro")
         end
         return false
     end
-    npc.mainlineTalentChoice = {}
-    for _, id in ipairs(candidateIds) do
-        npc.mainlineTalentChoice[id] = true
+    npc.mainlineTalentChoice = nil
+    if n(npc.state and npc.state.core_level) >= 1
+        and n(npc.state and npc.state.preview) ~= 1 and not hasMainlineTalentChoiceActive() then
+        npc.mainlineTalentChoice = {}
+        for _, id in ipairs(candidateIds) do
+            npc.mainlineTalentChoice[id] = true
+        end
     end
     for _, id in ipairs(MAINLINE_TALENT_CHOICE_IDS) do
         updateNodeVisual(id)
@@ -2055,45 +2076,35 @@ local function tryStartMainlineTalentNodeGuide()
 end
 
 local function tryStartMainlineTalentGuides()
-    local rwid = getMainlineRwid()
-    if rwid == 22 then
-        npc.mainlineTalentChoice = nil
-        if npc._waitMainlineTalentAfterCore then
-            if NPC_UI_HELPER then
-                NPC_UI_HELPER.closeGuideByDomain("mainline")
-            end
-            return false
-        end
+    if not valid(npc.window) or isLookPlayer() then
+        stopTalentIntro()
+        return false
+    end
+    if n(npc.state and npc.state.preview) == 1 or hasMainlineTalentChoiceActive() then
+        stopTalentIntro()
+        return tryStartMainlineTalentNodeGuide()
+    end
+
+    local choiceVisible = tryStartMainlineTalentNodeGuide()
+    local coreLevel = n(npc.state.core_level)
+    if coreLevel == 0 and isTalentIntroActive() then
         if valid(npc.upgradeBox) then
             return tryStartMainlineCoreUpgradeGuide()
         end
         return tryStartMainlineCoreNodeGuide()
-    elseif rwid == 23 then
-        npc._waitMainlineTalentAfterCore = nil
-        npc._mainlineGuideSyncRetry = nil
-        closeModalWindow("npc_22_upgrade_window")
-        setMainTreeVisible(true)
-        if hasMainlineTalentChoiceActive() then
-            npc.mainlineTalentChoice = nil
-            closeTalentChoiceGuide()
-            for _, id in ipairs(MAINLINE_TALENT_CHOICE_IDS) do
-                updateNodeVisual(id)
-            end
-            if NPC_UI_HELPER then
-                NPC_UI_HELPER.closeGuideByDomain("mainline")
-            end
-            return false
+    elseif coreLevel >= 1 then
+        if npc._talentIntroCoreUpgraded then
+            npc._talentIntroCoreUpgraded = nil
+            closeModalWindow("npc_22_upgrade_window")
+            setMainTreeVisible(true)
         end
-        return tryStartMainlineTalentNodeGuide()
+        if NPC_UI_HELPER then
+            NPC_UI_HELPER.closeGuideByDomain("linggen_intro")
+        end
+        return choiceVisible
     end
-    npc.mainlineTalentChoice = nil
-    closeTalentChoiceGuide()
-    npc._waitMainlineTalentAfterCore = nil
-    npc._mainlineGuideSyncRetry = nil
-    if NPC_UI_HELPER then
-        NPC_UI_HELPER.closeGuideByDomain("mainline")
-    end
-    return false
+
+    return choiceVisible
 end
 
 local function scheduleMainlineGuideSync()
@@ -2101,22 +2112,13 @@ local function scheduleMainlineGuideSync()
         return
     end
     npc._mainlineGuideSyncScheduled = true
+    local window = npc.window
     local function syncGuide()
         npc._mainlineGuideSyncScheduled = nil
-        if not valid(npc.window) then
+        if not valid(window) or npc.window ~= window then
             return
         end
         tryStartMainlineTalentGuides()
-        if npc._waitMainlineTalentAfterCore and getMainlineRwid() == 22 then
-            npc._mainlineGuideSyncRetry = n(npc._mainlineGuideSyncRetry) + 1
-            if npc._mainlineGuideSyncRetry <= 8 then
-                scheduleMainlineGuideSync()
-            else
-                npc._waitMainlineTalentAfterCore = nil
-                npc._mainlineGuideSyncRetry = nil
-                tryStartMainlineTalentGuides()
-            end
-        end
     end
     if SL and type(SL.ScheduleOnce) == "function" then
         SL:ScheduleOnce(syncGuide, 0.05)
@@ -2275,6 +2277,9 @@ function npc.gemListSignature(gemList)
 end
 
 openGemWindow = function()
+    if blockCorePreview() then
+        return
+    end
     local nodeId = tostring(npc.selectedId or "")
     local node = TreeCfg.node_map and TreeCfg.node_map[nodeId]
     if not node or not isSocketNode(node) or not stateActive(nodeId) then
@@ -3486,6 +3491,9 @@ local function refreshPayload(payload, forceCoreRefresh)
     end
 
     npc.state = applyClientConfigDefaults(npc.state)
+    if payload.preview ~= nil then
+        npc.state.preview = payload.preview
+    end
     local oldCoreLevel = n(npc.state.core_level)
     local oldNormalPoints = n(npc.state.normal_points)
     local oldNormalTotal = n(npc.state.normal_total)
@@ -3577,17 +3585,16 @@ local function refreshPayload(payload, forceCoreRefresh)
     end
     if coreChanged or forceCoreRefresh then
         updateInfo()
-        if oldCoreLevel < n(npc.state.core_level) then
-            npc._waitMainlineTalentAfterCore = true
-            npc._mainlineGuideSyncRetry = 0
+        if oldCoreLevel == 0 and n(npc.state.core_level) == 1 and isTalentIntroActive() then
+            npc._talentIntroCoreUpgraded = true
             if NPC_UI_HELPER then
-                NPC_UI_HELPER.closeGuideByDomain("mainline")
+                NPC_UI_HELPER.closeGuideByDomain("linggen_intro")
             end
         end
         scheduleMainlineGuideSync()
     else
         for id in pairs(changedNodes) do
-            if isMainlineTalentChoiceNode(id) and stateActive(id) then
+            if isMainlineTalentChoiceNode(id) then
                 scheduleMainlineGuideSync()
                 break
             end
@@ -3616,8 +3623,7 @@ local function selectNode(id)
     end
     local isMainlineChoice = npc.mainlineTalentChoice
         and npc.mainlineTalentChoice[tostring(id)]
-    -- Mainline choice guide stays visible after selecting a node.
-    -- It is closed only after the server confirms the talent is lit.
+    -- Talent descriptions remain visible before and after lighting a node.
     local previousId = npc.selectedId
     npc.selectedId = id
     if setInfoDrawer then
@@ -3911,6 +3917,9 @@ local function openRules()
 end
 
 openUpgrade = function()
+    if blockCorePreview() then
+        return
+    end
     local sw = n(cogin and cogin.w, 1280)
     local sh = n(cogin and cogin.h, 720)
     local boxW = UPGRADE_BOX_W
@@ -3931,12 +3940,16 @@ openUpgrade = function()
     local closeTop = button(box, "upgrade_close_top", boxW / 2 - 34 + 282, boxTop - 30 + 172, "", function()
         closeModalWindow("npc_22_upgrade_window")
         setMainTreeVisible(true)
+        scheduleMainlineGuideSync()
     end, 60, 54,"res/wy/public/gjyj_x.png")
     GUI:setLocalZOrder(closeTop, 6)
     local upgrade = GUI:Button_Create(box, "upgrade_core", UPGRADE_RIGHT_X, UPGRADE_BUTTON_Y, UPGRADE_BUTTON)
     GUI:Button_loadTexturePressed(upgrade, UPGRADE_BUTTON)
     GUI:setAnchorPoint(upgrade, 0.5, 0.5)
     GUI:addOnClickEvent(upgrade, function()
+        if blockCorePreview() then
+            return
+        end
         if not (TreeCfg.core_level_map and TreeCfg.core_level_map[n(npc.state.core_level) + 1]) then
             return
         end
@@ -3966,6 +3979,7 @@ local function createHeader(sw, sh)
     GUI:setContentSize(headerLine, cogin.w, 80)
     if isLookPlayer() then
         button(npc.header, "close", headerW - 20, -50, "", function()
+            stopTalentIntro()
             local win = GUI:GetWindow(nil, ROOT_NAME)
             if win then
                 GUI:Win_Close(win)
@@ -4029,6 +4043,7 @@ local function createHeader(sw, sh)
     GUI:Button_setTitleFontSize(rules, 22)
     GUI:Button_setTitleFontSize(reset, 22)
     button(npc.header, "close", headerW - 20, -50, "", function()
+        stopTalentIntro()
         local win = GUI:GetWindow(nil, ROOT_NAME)
         if win then
             GUI:Win_Close(win)
@@ -4127,6 +4142,9 @@ local function createInfoPanel(sw, sh)
         GUI:setLocalZOrder(actionLine, 2)
     end
     local action = button(npc.infoPanel, "node_action", ruleX - 60, actionY, "点亮", function()
+        if blockCorePreview() then
+            return
+        end
         local node = TreeCfg.node_map and TreeCfg.node_map[npc.selectedId or "root"]
         if not node then
             return
@@ -4178,6 +4196,9 @@ end
 
 local function createWindow()
     closeOverlappedBaseWindows()
+    stopTalentIntro()
+    npc._talentIntroActive = not isLookPlayer() and n(npc.state.core_level) == 0
+        and n(npc.state.preview) ~= 1 and not hasMainlineTalentChoiceActive()
 
     local sw = n(cogin and cogin.w, 1280)
     local sh = n(cogin and cogin.h, 720)
@@ -4212,7 +4233,9 @@ local function createWindow()
     else
         setInfoDrawer(false, false)
         SL:ScheduleOnce(function()
-            tryStartMainlineTalentGuides()
+            if valid(win) and npc.window == win then
+                tryStartMainlineTalentGuides()
+            end
         end, 0)
     end
 end

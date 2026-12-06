@@ -1,7 +1,117 @@
-﻿local MainAssistXylHelper = {}
+local MainAssistXylHelper = {}
 
 -- 备注：伏妖录当前任务变更事件名。
 MainAssistXylHelper.EVENT_CURRENT_TASK_CHANGE = "伏妖录当前任务变更"
+local MAINLINE2_STORY_TASKS = {
+    [18] = {npc = 603, attr = "打怪切割+333"},
+    [20] = {npc = 607, attr = "打怪切割+666"},
+    [21] = {npc = 611, attr = "打怪切割+888"},
+    [23] = {npc = 608, attr = "打怪切割+1000"},
+    [25] = {npc = 605, attr = "打怪爆率+20%"},
+    [27] = {npc = 610, attr = "人物攻击+1%，人物血量+1%"},
+    [28] = {npc = 606, attr = "打怪切割+1200"},
+    [29] = {npc = 609, attr = "人物攻击+3%，人物血量+3%"},
+}
+local REWARD_ITEM_EFFECT_13054 = 13054
+
+
+local function _get_mainline2_story_rewards(rwid)
+    local task = MAINLINE2_STORY_TASKS[tonumber(rwid)]
+    local cfg = task and teshudata["npc_" .. task.npc]
+    local result = {}
+    for _, item in ipairs(cfg and cfg.rwjl or {}) do
+        result[#result + 1] = {item[1], item[2]}
+    end
+    if cfg and cfg.ch then
+        result[#result + 1] = {cfg.ch .. "[称号]", 1}
+    end
+    return result
+end
+
+local function _get_mainline2_story_attrs(rwid)
+    local task = MAINLINE2_STORY_TASKS[tonumber(rwid)]
+    local result = {}
+    local shortNames = {
+        ["打怪切割"] = "切割",
+        ["打怪爆率"] = "爆率",
+        ["人物攻击"] = "攻击",
+        ["人物血量"] = "血量",
+    }
+    for part in string.gmatch(tostring(task and task.attr or ""), "([^，,]+)") do
+        local name, value = string.match(part, "^(.-)(%+.+)$")
+        if name and value then
+            result[#result + 1] = {name = shortNames[name] or name, value = value}
+        end
+    end
+    return result
+end
+
+local function _create_mainline2_story_reward_slots(parent, rewards, attrs)
+    attrs = type(attrs) == "table" and attrs or {}
+    rewards = type(rewards) == "table" and rewards or {}
+    if #attrs == 0 then
+        local limitedRewards = {}
+        for i = 1, math.min(2, #rewards) do
+            limitedRewards[i] = rewards[i]
+        end
+        return ItemNumByTable_img_new(limitedRewards, nil, parent)
+    end
+
+    local node = GUI:Node_Create(parent, "mainline_story_reward_slots", 0, 0)
+    local list = GUI:ListView_Create(node, "reward_slots", 0, 0, 999, 50, 2)
+    GUI:ListView_setClippingEnabled(list, false)
+    GUI:ListView_setItemsMargin(list, 10)
+    GUI:setTouchEnabled(list, false)
+
+    local slots = {}
+    for _, attr in ipairs(attrs) do
+        if #slots >= 2 then break end
+        slots[#slots + 1] = {kind = "attr", data = attr}
+    end
+    for _, reward in ipairs(rewards) do
+        if #slots >= 2 then break end
+        slots[#slots + 1] = {kind = "item", data = reward}
+    end
+
+    for i, slot in ipairs(slots) do
+        local frame = GUI:Image_Create(list, "reward_frame_" .. i, 0, 0, "res/wy/public/58-60.png")
+        local effect = GUI:Effect_Create(frame, "mainline_reward_eff_" .. i, 29, 30, 0, REWARD_ITEM_EFFECT_13054, 0, 0, 0, 1)
+        GUI:setScale(effect, 0.8)
+        GUI:setLocalZOrder(effect, 5)
+        if slot.kind == "attr" then
+            local attr = slot.data
+            local name = GUI:Text_Create(frame, "attr_name_" .. i, 30, 42, 22, "#F4E7B5", attr.name)
+            GUI:setAnchorPoint(name, 0.5, 0.5)
+            GUI:setLocalZOrder(name, 20)
+            GUI:Text_setFontName(name, "fonts/502.ttf")
+            GUI:Text_enableOutline(name, "#100808", 2)
+
+            local value = GUI:Text_Create(frame, "attr_value_" .. i, 30, 18, 24, "#00FF66", attr.value)
+            GUI:setAnchorPoint(value, 0.5, 0.5)
+            GUI:setLocalZOrder(value, 20)
+            GUI:Text_setFontName(value, "fonts/503.ttf")
+            GUI:Text_enableOutline(value, "#100808", 2)
+        else
+            local reward = slot.data
+            local index = SL:GetMetaValue("ITEM_INDEX_BY_NAME", reward[1])
+            if index then
+                local item = GUI:ItemShow_Create(frame, "item_" .. i, 29, 30, {
+                    index = index,
+                    count = reward[2] or 1,
+                    look = true,
+                })
+                GUI:setAnchorPoint(item, 0.5, 0.5)
+                GUI:setLocalZOrder(item, 20)
+            else
+                local itemName = GUI:Text_Create(frame, "item_name_" .. i, 29, 30, 12, "#F4E7B5", tostring(reward[1] or ""))
+                GUI:setAnchorPoint(itemName, 0.5, 0.5)
+                GUI:setLocalZOrder(itemName, 20)
+                GUI:Text_enableOutline(itemName, "#100808", 2)
+            end
+        end
+    end
+    return node
+end
 
 local DETAIL_POPUP_DEFAULT_POS = {x = 220, y = 130}
 local XYL_DYNAMIC_REFRESH_DELAY = 0.2
@@ -112,7 +222,6 @@ local GRAY_WORLD_MAP_SUFFIXES = {
     "_npc628",
 }
 local GRAY_WORLD_LINE_MAP_CACHE = nil
-local REWARD_ITEM_EFFECT_13054 = 13054
 local MAINLINE_CURRENT_TASK_REWARD_CONFIG = {
     [2] = {{"天书残卷一", 1}},
     [5] = {{"天书残卷二", 1}},
@@ -122,27 +231,7 @@ local MAINLINE_CURRENT_TASK_REWARD_CONFIG = {
     [13] = {{"绑定金币", 100000}},
     [14] = {{"绑定金币", 100000}, {"一重转生石", 10}},
     [17] = {{"仙法卷轴",3}},
-    [19] = {{"野火燎原[称号]", 1},{"千年玄铁",10}},
-    [20] = {{"绑定金币", 100000}},
-    [21] = {
-        {"绑定金币", 100000},
-        {"千年玄铁", 10},
-        {"玫瑰花", 50},
-        {"斗笠碎片", 5},
-        {"除魔卫道[称号]", 1},
-    },
-    [22] = {},
-    [23] = {{"绑定金币", 100000}, {"强化石", 5}},
-    [25] = {{"绑定金币", 200000}, {"玫瑰花", 50}},
-    [27] = {{"绑定金币", 300000}, {"千年玄铁", 30}},
-    [29] = {{"绑定金币", 150000}, {"摸金校尉[称号]", 1}},
-    [30] = {},
-    [31] = {{"绑定金币", 300000}, {"玫瑰花", 50}, {"斗笠碎片", 5}},
-    [32] = {},
-    [33] = {},
-    [34] = {},
-    [35] = {{"金币", 1000000}, {"古刹魔瓶", 1}},
-    [36] = {},
+    [30] = {{"筑基丹",1}},
 }
 
 local function _get_mainline_rwid_value()
@@ -1901,7 +1990,8 @@ function MainAssistXylHelper.bind(MainAssist)
 
     local function _collect_mainline_reward_display_data()
         local rwid = _get_current_mainline_rwid()
-        local rewardCfg = MAINLINE_CURRENT_TASK_REWARD_CONFIG[tonumber(rwid) or 0]
+        local rewardCfg = MAINLINE2_STORY_TASKS[rwid] and _get_mainline2_story_rewards(rwid)
+            or MAINLINE_CURRENT_TASK_REWARD_CONFIG[rwid]
         if type(rewardCfg) ~= "table" or #rewardCfg <= 0 then
             return {}
         end
@@ -2216,9 +2306,11 @@ function MainAssistXylHelper.bind(MainAssist)
         end
         _close_xyl_final_entry_widget()
         local mainlineRewardData = _collect_mainline_reward_display_data()
+        local rwid = _get_current_mainline_rwid()
+        local rewardInfo = MAINLINE2_STORY_TASKS[rwid]
 
         if not XYL_CURRENT_TASK_WIDGET_VISIBLE then
-            if #mainlineRewardData > 0 then
+            if #mainlineRewardData > 0 or rewardInfo then
                 local widget = _ensure_xyl_current_widget()
                 if not widget then
                     return
@@ -2233,29 +2325,34 @@ function MainAssistXylHelper.bind(MainAssist)
                     GUI:removeFromParent(widget.rewardNode)
                     widget.rewardNode = nil
                 end
-                local okReward, rewardNode = pcall(function()
-                    return ItemNumByTable_img_new(mainlineRewardData, nil, widget.rewardRoot)
-                end)
-                if okReward and rewardNode then
-                    GUI:setPosition(rewardNode, 0, 0)
-                    _add_reward_effect_for_table(rewardNode, "mainline_reward_eff", 29, 30, 0.8, REWARD_ITEM_EFFECT_13054)
-                    widget.rewardNode = rewardNode
+                if #mainlineRewardData > 0 then
+                    local storyAttrs = _get_mainline2_story_attrs(rwid)
+                    local okReward, rewardNode = pcall(function()
+                        return _create_mainline2_story_reward_slots(widget.rewardRoot, mainlineRewardData, storyAttrs)
+                    end)
+                    if okReward and rewardNode then
+                        GUI:setPosition(rewardNode, 0, 0)
+                        _add_reward_effect_for_table(rewardNode, "mainline_reward_eff", 29, 30, 0.8, REWARD_ITEM_EFFECT_13054)
+                        widget.rewardNode = rewardNode
+                    end
                 end
                 if MainAssist.ListView_mission then
                     GUI:setContentSize(MainAssist.ListView_mission, 200, 145)
                     GUI:setPosition(MainAssist.ListView_mission, 101, 114)
                 end
-                if _get_current_mainline_rwid() == 20 then
-                    local quickClaimText = GUI:Text_Create(rewardNode, "quick_claim_text", 142 - 40, 42 - 15, 20, "#00FF00", "快速\n获取")
-                    GUI:setAnchorPoint(quickClaimText, 0, 0.5)
-                    GUI:Text_setFontName(quickClaimText, "fonts/502.ttf")
-                    GUI:Text_enableOutline(quickClaimText, "#000000", 2)
-                    GUI:Text_enableUnderline(quickClaimText)
-                    GUI:setLocalZOrder(quickClaimText, 1002)
-                    GUI:setTouchEnabled(quickClaimText, true)
-                    GUI:addOnClickEvent(quickClaimText, function()
-                        SL:SendLuaNetMsg(101, 501, 0, 0, "")
-                    end)
+                if _get_current_mainline_rwid() == 30 and widget.rewardNode then
+                    local quickClaimText = GUI:Text_Create(widget.rewardNode, "quick_claim_text", 142 - 40, 42 - 15, 20, "#00FF00", "快速\n获取")
+                    if quickClaimText then
+                        GUI:setAnchorPoint(quickClaimText, 0, 0.5)
+                        GUI:Text_setFontName(quickClaimText, "fonts/502.ttf")
+                        GUI:Text_enableOutline(quickClaimText, "#000000", 2)
+                        GUI:Text_enableUnderline(quickClaimText)
+                        GUI:setLocalZOrder(quickClaimText, 1002)
+                        GUI:setTouchEnabled(quickClaimText, true)
+                        GUI:addOnClickEvent(quickClaimText, function()
+                            SL:SendLuaNetMsg(101, 501, 0, 0, "")
+                        end)
+                    end
                 end
                 return
             end
@@ -2321,8 +2418,9 @@ function MainAssistXylHelper.bind(MainAssist)
         local rewardData = _xyl_collect_task_reward_data(info.task, info)
         _safe_set_visible(widget.rewardTitle, #rewardData > 0)
         if #rewardData > 0 then
+            local storyAttrs = _get_mainline2_story_attrs(_get_current_mainline_rwid())
             local okReward, rewardNode = pcall(function()
-                return ItemNumByTable_img_new(rewardData, nil, widget.rewardRoot)
+                return _create_mainline2_story_reward_slots(widget.rewardRoot, rewardData, storyAttrs)
             end)
             if okReward and rewardNode then
                 GUI:setPosition(rewardNode, 0, 0)

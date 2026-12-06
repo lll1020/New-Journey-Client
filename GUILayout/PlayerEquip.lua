@@ -1,4 +1,4 @@
-﻿-- 角色面板 装备
+-- 角色面板 装备
 PlayerEquip = {}
 PlayerEquip._ui = nil
 -- 13 斗笠位置比较特殊 属于和头盔位置同部位
@@ -38,17 +38,11 @@ local function _refresh_xyl_playerequip_guides()
             dir = 5,
             desc = "打开灵根界面",
         })
-        NPC_UI_HELPER.tryStartMainlineUpgradeGuide(PlayerEquip, ui.Button3, ui.Panel_1, 22, "linggen_core_panel_open", {
-            taskMap = {[22] = 22},
-            keyPrefix = "mainline_linggen_core_panel",
-            dir = 5,
-            desc = "点击灵根",
-        })
-        NPC_UI_HELPER.tryStartMainlineUpgradeGuide(PlayerEquip, ui.Button3, ui.Panel_1, 22, "linggen_talent_panel_open", {
-            taskMap = {[22] = 23},
+        NPC_UI_HELPER.tryStartMainlineUpgradeGuide(PlayerEquip, ui.Button3, ui.Panel_1, 22, "linggen_preview_panel_open", {
+            taskMap = {[22] = 35},
             keyPrefix = "mainline_linggen_talent_panel",
             dir = 5,
-            desc = "打开灵根界面",
+            desc = "查看灵根界面",
         })
     end
     if ui.Button2 then
@@ -59,12 +53,6 @@ local function _refresh_xyl_playerequip_guides()
         })
         NPC_UI_HELPER.tryStartMainlineUpgradeGuide(PlayerEquip, ui.Button2, ui.Panel_1, 21, "xiuwu_panel_open", {
             taskMap = {[21] = 32},
-            keyPrefix = "mainline_xiuwu_panel",
-            dir = 5,
-            desc = "点击境界按钮",
-        })
-        NPC_UI_HELPER.tryStartMainlineUpgradeGuide(PlayerEquip, ui.Button2, ui.Panel_1, 34, "xiuwu_panel_open", {
-            taskMap = {[34] = 34},
             keyPrefix = "mainline_xiuwu_panel",
             dir = 5,
             desc = "点击境界按钮",

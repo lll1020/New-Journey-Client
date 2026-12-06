@@ -329,7 +329,7 @@ function npc.main(npcid, p2, p3, msgData)
         local taskName = tostring(rawget(_G, "XYL_CURRENT_TASK_NAME") or "")
         SL:release_print("当前任务", taskName)
         local rwid = tonumber(cogin and cogin.sjtb and (cogin.sjtb.zxrwid or cogin.sjtb.rwid) or 0) or 0
-        if rwid == 18 or rwid == 20 or taskName == "初识仙法" or taskName == "查看仙法" or taskName == "天书仙法" or taskName == "洗练仙法3次" or taskName == "刷新3次仙法" or taskName == "再次洗练一次仙法" or taskName == "刷新2次仙法" or taskName == "进行天书仙法抽取" then
+        if rwid == 19 or taskName == "初识仙法" or taskName == "查看仙法" or taskName == "天书仙法" or taskName == "抽取一次仙法" or taskName == "洗练仙法3次" or taskName == "刷新3次仙法" or taskName == "再次洗练一次仙法" or taskName == "刷新2次仙法" or taskName == "进行天书仙法抽取" then
             return 2
         end
         local tianshuLevel = tonumber(npc.data and npc.data.T_data and npc.data.T_data.level or 0) or 0
@@ -648,7 +648,7 @@ function npc.main(npcid, p2, p3, msgData)
                             desc = "点击刷新仙法",
                         })
                         NPC_UI_HELPER.tryStartMainlineUpgradeGuide(npc, Button, npc.xf_node, npcid, "tianshu_xianfa_" .. tostring(slot), {
-                            taskMap = {[npcid] = 18},
+                            taskMap = {[npcid] = 19},
                             keyPrefix = "mainline_tianshu_xianfa",
                             dir = 5,
                             desc = "点击刷新仙法",

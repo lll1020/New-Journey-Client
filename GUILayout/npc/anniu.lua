@@ -1,4 +1,4 @@
-local npc = {
+﻿local npc = {
 }
 npc._zz516_redpoint = false
 local function _atlas_has_redpoint(node)
@@ -1799,13 +1799,22 @@ local function openNpcPanelForGuide(npcid)
 end
 local MAINLINE_PANEL_GUIDE = {
     [17] = 24, -- 天书强化
-    [20] = 24, -- 天书强化
-    [23] = 22, -- 灵根天赋点亮
-    [22] = 22, -- 灵根天赋点亮
-    [26] = 43, -- 江湖称号升级
-    [32] = 21, -- 炼气期九层
-    [33] = 604, -- 合成筑基丹
-    [34] = 21, -- 突破筑基境
+    -- [18] = 603, -- 野火帮任务
+    [19] = 24, -- 正常抽取仙法
+    -- [20] = 607, -- 野火帮大营
+    -- [21] = 611, -- 极光之石
+    [22] = 28, -- 装备强化
+    -- [23] = 608, -- 神秘森林
+    [24] = 43, -- 江湖称号升级
+    -- [25] = 605, -- 兵道古藏
+    [26] = 94, -- 调查灵根核心
+    -- [27] = 610, -- 乱葬岗
+    -- [28] = 606, -- 夜魔洞
+    -- [29] = 609, -- 洞穴深处
+    [30] = 604, -- 合成筑基丹
+    [32] = 21, -- 提升修为至筑基境
+    [33] = 94, -- 灵根使者
+    [35] = 22, -- 灵根预览
     [36] = 33, -- 二大陆转生
 }
 local guideDispatch = {
@@ -1852,7 +1861,7 @@ local guideDispatch = {
             return
         end
         local rwid = tonumber(data and data.rwid) or 0
-        if rwid == 22 or rwid == 32 or rwid == 34 or rwid == 23 then
+        if rwid == 32 or rwid == 35 then
             openRoleGuide()
             return
         end
@@ -6516,8 +6525,15 @@ npc[501] = function(p2, p3, Data)
             GUI:setAnchorPoint(item, 0.5, 0.5)
             _raise_reward_item_icon(box)
         else
-            local label = GUI:RichText_Create(box, "label", 25, 26, tostring(name or ""), 44, 12, "#f0c14b", 1, nil, nil)
-            GUI:setAnchorPoint(label, 0.5, 0.5)
+            if name == "定点传送功能" then
+                local topText = GUI:Text_Create(box, "transfer_label", 25, 34, 12, "#f0c14b", "传送")
+                GUI:setAnchorPoint(topText, 0.5, 0.5)
+                local cdText = GUI:Text_Create(box, "transfer_cd_label", 25, 17, 12, "#f0c14b", "-3秒")
+                GUI:setAnchorPoint(cdText, 0.5, 0.5)
+            else
+                local label = GUI:RichText_Create(box, "label", 25, 26, tostring(name or ""), 44, 12, "#f0c14b", 1, nil, nil)
+                GUI:setAnchorPoint(label, 0.5, 0.5)
+            end
         end
         if tonumber(count or 0) > 1 then
             local num = GUI:Text_Create(itemLayer, "count", 25, 2, 12, "#FFFFFF", tostring(count))

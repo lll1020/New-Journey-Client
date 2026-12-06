@@ -206,6 +206,9 @@ local function _upgrade_check_tianshu()
     return true
 end
 local function _upgrade_check_linggen()
+    if _upgrade_to_num(_upgrade_get_server_json("T13").mainline2_talent_unlocked, 0) ~= 1 then
+        return false
+    end
     local cached = rawget(_G, "LINGGEN_TALENT_TREE_STATE")
     local currentName = tostring(SL:GetMetaValue("USER_NAME") or "")
     local cachedOwner = tostring(rawget(_G, "LINGGEN_TALENT_TREE_OWNER") or "")

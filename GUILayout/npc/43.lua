@@ -116,7 +116,7 @@ function npc.main(npcid, p2, p3, msgData)
                 hideMask = true,
             })
             NPC_UI_HELPER.tryStartMainlineUpgradeGuide(npc, Button, node, npcid, "jianghu_title_upgrade", {
-                taskMap = {[npcid] = 26},
+                taskMap = {[npcid] = 24},
                 keyPrefix = "mainline_jianghu_title",
                 desc = "点击免费提升江湖称号",
                 dir = 3,

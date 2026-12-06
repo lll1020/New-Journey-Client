@@ -109,7 +109,7 @@ function npc.main(npcid, p2, p3, msgData)
                     desc = "点击强化装备",
                 })
                 NPC_UI_HELPER.tryStartMainlineUpgradeGuide(npc, Button, node, npcid, "equip_strengthen", {
-                    taskMap = {[npcid] = 24},
+                    taskMap = {[npcid] = 22},
                     keyPrefix = "mainline_equip_strengthen",
                     dir = 5,
                     desc = "点击强化装备",
